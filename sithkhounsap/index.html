@@ -209,6 +209,7 @@ tfoot td{font-weight:700;background:var(--surface-2);border-bottom:0}
 .ins-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}
 .ins{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--text-3);border-radius:10px;padding:10px 12px;font-size:13.5px;animation:rise .3s ease both}
 .ins svg{flex:none;width:20px;height:20px;margin-top:1px}
+.priv{display:inline-block;margin-left:8px;font-size:11px;font-weight:600;color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent);border-radius:999px;padding:1px 8px;vertical-align:2px}
 .ins .lv{display:block;font-size:11px;font-weight:700;letter-spacing:.02em}
 .ins.good{border-left-color:var(--good)} .ins.good .lv,.ins.good svg{color:var(--good)}
 .ins.warn{border-left-color:var(--warn)} .ins.warn .lv,.ins.warn svg{color:var(--warn)}
@@ -397,7 +398,7 @@ footer{color:var(--text-3);font-size:12px;text-align:center;padding:22px 16px 30
   </section>
 
   <section class="insights" id="insights" aria-label="ຈຸດທີ່ຄວນສັງເກດ">
-    <h2>ຈຸດທີ່ຄວນສັງເກດ <span class="muted" style="font-weight:400;font-size:12.5px">(ຄິດໄລ່ອັດຕະໂນມັດຈາກຂໍ້ມູນທັງໝົດຂອງໂຄງການ)</span></h2>
+    <h2>ຈຸດທີ່ຄວນສັງເກດ<span id="insPriv"></span> <span class="muted" style="font-weight:400;font-size:12.5px">(ຄິດໄລ່ອັດຕະໂນມັດຈາກຂໍ້ມູນທັງໝົດຂອງໂຄງການ)</span></h2>
     <div class="ins-list" id="insList"></div>
   </section>
 
@@ -450,7 +451,7 @@ footer{color:var(--text-3);font-size:12px;text-align:center;padding:22px 16px 30
   </section>
 
   <section class="panel notes" id="notesPanel" hidden>
-    <h2>ຂໍ້ສັງເກດ & ຈຸດກວດສອບທາງບັນຊີ</h2>
+    <h2>ຂໍ້ສັງເກດ & ຈຸດກວດສອບທາງບັນຊີ<span id="notesPriv"></span></h2>
     <p class="sub">ຈາກຊີດ “ພາບລວມ & ໝວດໝູ່”</p>
     <ol id="notesList"></ol>
   </section>
@@ -785,6 +786,9 @@ const allowedHashes = () => (PIN_CFG && (PIN_CFG.users.length || PIN_CFG.admins.
   ? [...PIN_CFG.users, ...adminHashes()] : [...CONFIG.PIN_HASHES, ...CONFIG.ADMIN_PIN_HASHES];
 const splitPins = v => String(v || '').split(/[s,;/]+/).map(x => x.replace(/^'/, '').trim()).filter(Boolean);
 const isAdmin = () => adminHashes().includes(AUTH_HASH);
+// ຂໍ້ສັງເກດ / ຄອມເມັ້ນ: ຜູ້ດູແລເຫັນສະເໝີ, ຫຸ້ນສ່ວນເຫັນສະເພາະເມື່ອຖັນ O = ແມ່ນ
+const showNotes = () => isAdmin() || !!(typeof CUR !== 'undefined' && CUR && CUR.partnerNotes);
+const privTag = () => isAdmin() && !(CUR && CUR.partnerNotes) ? ' <span class="priv">🔒 ສະເພາະຜູ້ດູແລ</span>' : '';
 const canSee = p => !p.pins || p.pins.includes(AUTH_HASH);
 const visibleProjects = () => PROJ_LIST.filter(p => p.show !== false && canSee(p));
 const sheetIdFrom = v => { v = String(v || '').trim(); const m = /\/d\/([\w-]{20,})/.exec(v); return m ? m[1] : (/^[\w-]{20,}$/.test(v) ? v : ''); };
@@ -809,7 +813,8 @@ async function loadRegistry(){
         sheetId: sid, gids: sid === base.sheetId ? base.gids : null,
         budget: isFinite(budget) && budget > 0 ? budget : null,
         show: gStr(c[7]).trim() !== 'ບໍ່',
-        note: gStr(c[8]).trim() });
+        note: gStr(c[8]).trim(),
+        partnerNotes: gStr(c[14]).trim() === 'ແມ່ນ' });
     }
     if (!list.length) throw new Error('ບໍ່ພົບແຖວໂຄງການໃນແທັບ “' + CONFIG.REGISTRY.sheet + '”');
     // ຖ້າລິ້ງ Sheet ປ່ຽນ ໃຫ້ໂຫຼດຂໍ້ມູນໃໝ່
@@ -1027,7 +1032,8 @@ function computeInsights(A, items){
 }
 function renderInsights(A){
   const list = computeInsights(A, S.items);
-  $('insights').hidden = !list.length;
+  $('insights').hidden = !list.length || !showNotes();
+  $('insPriv').innerHTML = privTag();
   $('insList').innerHTML = list.map((x, i) => `<div class="ins ${x.lv}" style="animation-delay:${i*40}ms">${ICON[x.lv]}<div><span class="lv">${LEVEL[x.lv]}</span>${x.html}</div></div>`).join('');
 }
 
@@ -1226,7 +1232,8 @@ function render(){
   drawCharts(A);
   renderTable();
   // notes
-  $('notesPanel').hidden = !S.notes.length;
+  $('notesPanel').hidden = !S.notes.length || !showNotes();
+  $('notesPriv').innerHTML = privTag();
   $('notesList').innerHTML = S.notes.map(n => `<li>${esc(n.replace(/^\d+\.\s*/,''))}</li>`).join('');
 }
 
@@ -1325,7 +1332,7 @@ const TABLES = {
       { k:'lak', l:'ມູນຄ່າລວມ (LAK)', r:1, f:r => r.lak ? fmt(r.lak) : '-' },
       { k:'thb', l:'THB', r:1, h:'hp', f:r => r.thb ? fmt(r.thb) + cur('THB') : '-' },
       { k:'pct', l:'ສັດສ່ວນ', r:1, f:r => `<span class="bar-mini" style="width:${Math.max(2, r.pct*0.6)}px"></span> ${r.pct.toFixed(1)}%` },
-      { k:'note', l:'ໝາຍເຫດ / ລາຍການຫຼັກ', wrap:1, h:'hl', f:r => `<span class="muted">${esc(r.note)}</span>` }
+      { k:'note', l:'ໝາຍເຫດ / ລາຍການຫຼັກ', wrap:1, h:'hl', adm:1, f:r => `<span class="muted">${esc(r.note)}</span>` }
     ],
     foot: rows => ['', 'ລວມທັງໝົດ', rows.reduce((s,r)=>s+r.n,0), fmt(S.A.totalLak), S.A.totalThb ? fmt(S.A.totalThb)+cur('THB') : '-', S.A.totalLak ? '100.0%' : '-', '']
   },
@@ -1343,7 +1350,7 @@ const TABLES = {
       { k:'unit', l:'ຫົວໜ່ວຍ', h:'hm', f:r => esc(r.unit) },
       { k:'price', l:'ລາຄາ/ໜ່ວຍ', r:1, h:'hl', f:r => fmt(r.price) },
       { k:'amount', l:'ເປັນເງິນ', r:1, f:r => `<b>${fmt(r.amount)}</b>${cur(r.cur)}` },
-      { k:'note', l:'ໝາຍເຫດ', wrap:1, h:'hl', f:r => `<span class="muted">${esc(r.note)}</span>` }
+      { k:'note', l:'ໝາຍເຫດ', wrap:1, h:'hl', adm:1, f:r => `<span class="muted">${esc(r.note)}</span>` }
     ],
     foot: () => null
   }
@@ -1360,7 +1367,9 @@ function sortRows(rows, s){
   });
 }
 function renderTable(){
-  const T = TABLES[S.tab], s = S.sort[S.tab];
+  const T0 = TABLES[S.tab], s = S.sort[S.tab];
+  const vis = T0.cols.map((c, i) => (!c.adm || showNotes()) ? i : -1).filter(i => i >= 0);
+  const T = { ...T0, cols: vis.map(i => T0.cols[i]), foot: rows => { const f = T0.foot(rows); return f ? vis.map(i => f[i]) : null; } };
   let rows = sortRows(S.view[S.tab], s);
   if (S.tab === 'items') rows = rows; // ສະແດງທຸກລາຍການ
   $('tblInfo').textContent = T.info(rows);
@@ -1394,6 +1403,7 @@ $('btnCsv').addEventListener('click', () => {
     items: { h:['ລະຫັດບິນ','ວັນທີ','ເລກທີບິນ','ຮ້ານຄ້າ','ຜູ້ຊື້ / ໜ້າງານ','ລະຫັດສິນຄ້າ','ຊື່ສິນຄ້າ','ລາຍລະອຽດ','ໝວດໝູ່','ຈຳນວນ','ຫົວໜ່ວຍ','ລາຄາຕໍ່ໜ່ວຍ','ຈຳນວນເງິນລວມ','ສະກຸນເງິນ','ໝາຍເຫດ'],
              r: x => [x.billId, fmtDate(x.date), x.billNo, x.vendor, x.buyer, x.pcode, x.name, x.detail, x.cat, x.qty, x.unit, x.price, x.amount, x.cur, x.note] }
   }[S.tab];
+  if (!showNotes() && S.tab !== 'daily'){ const ni = plain.h.length - 1, r0 = plain.r; plain.h = plain.h.slice(0, ni); plain.r = x => r0(x).slice(0, ni); }
   const rows = sortRows(S.view[S.tab], S.sort[S.tab]);
   const q = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; };
   const csv = '﻿' + [plain.h, ...rows.map(plain.r)].map(r => r.map(q).join(',')).join('\r\n');
