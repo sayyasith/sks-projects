@@ -242,6 +242,54 @@ code.k{background:var(--surface-2);border:1px solid var(--border);border-radius:
 @media (prefers-reduced-motion: reduce){.pcard,.skel{animation:none}.pcard{transition:none}}
 footer{color:var(--text-3);font-size:12px;text-align:center;padding:22px 16px 30px}
 
+/* ---------- ມືຖື: ຕົວໜັງສືນ້ອຍລົງ ອ່ານຄືຂໍ້ຄວາມ ---------- */
+@media (max-width:900px){
+  body{font-size:13.5px}
+  .wrap{padding:0 10px}
+  .top-inner{padding:8px 10px;gap:8px}
+  .logo{width:36px;height:36px}
+  .title b{font-size:14px} .title span{font-size:11px}
+  .icon-btn{padding:6px 8px} .icon-btn svg{width:15px;height:15px}
+  .statusbar{font-size:11.5px;margin:10px 0 2px;gap:6px} .chip{padding:2px 8px}
+  .crumb{font-size:12px;margin-top:10px} .crumb button{padding:3px 10px}
+  .notice{font-size:12.5px;padding:8px 10px}
+  .kpis{gap:8px;margin:8px 0 10px}
+  .kpi{padding:9px 11px}
+  .kpi .k-label{font-size:11px}
+  .kpi .k-val{font-size:16px}
+  .kpi:first-child .k-val{font-size:21px}
+  .kpi .k-val small{font-size:10.5px}
+  .kpi .k-sub{font-size:10.5px}
+  .insights h2,.panel h2{font-size:13.5px}
+  .ins-list{gap:6px}
+  .ins{font-size:12px;padding:7px 9px;gap:8px;line-height:1.45}
+  .ins svg{width:16px;height:16px}
+  .ins .lv{font-size:10px}
+  .filters{padding:9px;gap:7px}
+  .f label{font-size:11px} .f input,.f select{font-size:13px;padding:6px 8px}
+  .f-actions{font-size:11.5px}
+  .grid2{gap:10px;margin-top:10px}
+  .panel{padding:10px}
+  .panel .sub,.legend{font-size:11px}
+  .chart-box{height:230px}
+  .tab{font-size:12px;padding:5px 11px}
+  .table-tools{font-size:11.5px} .sm-btn{font-size:11.5px;padding:4px 8px}
+  table{font-size:12px}
+  th,td{padding:6px 6px}
+  th{font-size:11px;white-space:normal;line-height:1.3;vertical-align:bottom}
+  td.wrap-cell{min-width:0;max-width:none}
+  .notes ol{font-size:12px}
+  .hero h1{font-size:18px} .hero p{font-size:12px}
+  .sum-strip .k-val{font-size:15px}
+  .pcard{padding:12px;gap:8px} .pcard h3{font-size:15px} .pcard .p-total{font-size:19px}
+  .card h2{font-size:14px} .card p,.card li{font-size:12.5px}
+  .page h1{font-size:18px}
+  /* ຕາຕະລາງ: ເຊື່ອງຖັນທີ່ບໍ່ຈຳເປັນ ໃຫ້ພໍດີຈໍ (ກົດ "ທຸກຖັນ" ເພື່ອເບິ່ງຄົບ) */
+  .tbl-wrap:not(.all) .hl{display:none}
+}
+@media (max-width:599px){ .tbl-wrap:not(.all) .hp{display:none} .tbl-wrap:not(.all) .dt{display:none} .tbl-wrap:not(.all) td.wrap-cell{min-width:90px} .tbl-wrap:not(.all) .cur.lak{display:none} }
+@media (min-width:901px){ #btnCols{display:none} }
+.hm{display:none}
 @media print{
   header.top,.filters,.tabs,.table-tools .tool-btns,#gate,.statusbar .chip.act{display:none!important}
   body{background:#fff}
@@ -393,6 +441,7 @@ footer{color:var(--text-3);font-size:12px;text-align:center;padding:22px 16px 30
     <div class="table-tools">
       <span id="tblInfo"></span>
       <div class="tool-btns">
+        <button class="sm-btn" id="btnCols" type="button">↔ ທຸກຖັນ</button>
         <button class="sm-btn" id="btnCsv" type="button">⬇ Excel (CSV)</button>
         <button class="sm-btn" id="btnPrint" type="button">🖨 ພິມ / PDF</button>
       </div>
@@ -608,7 +657,8 @@ async function sha256(text){
 let AUTH_HASH = null;
 function isAuthed(){
   const a = store.get(AUTH_KEY);
-  if (a && a.exp > Date.now() && CONFIG.PIN_HASHES.includes(a.h)){ AUTH_HASH = a.h; return true; }
+  // ຈຳໄວ້ກ່ອນ ແລ້ວກວດຄືນກັບ PIN ໃນ Google Sheet ຫຼັງໂຫຼດແທັບຕັ້ງຄ່າ
+  if (a && a.exp > Date.now() && a.h){ AUTH_HASH = a.h; return true; }
   return false;
 }
 function showGate(){ $('gate').hidden = false; setTimeout(() => $('pin').focus(), 50); }
@@ -617,7 +667,8 @@ $('gateForm').addEventListener('submit', async e => {
   const pin = $('pin').value.trim();
   if (!window.crypto || !crypto.subtle){ $('gateErr').textContent = 'ກະລຸນາເປີດຜ່ານ https://'; return; }
   const h = await sha256(pin);
-  if (CONFIG.PIN_HASHES.includes(h)){
+  if (!REG.loadedAt){ spin(true); await loadRegistry(); spin(false); }
+  if (allowedHashes().includes(h)){
     store.set(AUTH_KEY, { h, exp: Date.now() + CONFIG.REMEMBER_DAYS*864e5 }); AUTH_HASH = h;
     $('gate').hidden = true; $('pin').value = ''; $('gateErr').textContent = '';
     boot();
@@ -727,7 +778,13 @@ let charts = { daily:null, cat:null };
 const PD = {};
 let PROJ_LIST = PROJECTS.map(p => ({ show: true, statusText: 'ກຳລັງດຳເນີນການ', ...p }));
 let REG = { source: 'code', error: '', loadedAt: null };
-const isAdmin = () => CONFIG.ADMIN_PIN_HASHES.includes(AUTH_HASH);
+// PIN: ອ່ານຈາກແທັບຕັ້ງຄ່າ (ຖັນ M = PIN ຫຸ້ນສ່ວນ, N = PIN ຜູ້ດູແລ); ຖ້າອ່ານບໍ່ໄດ້ ໃຊ້ PIN ສຳຮອງໃນໂຄດ
+let PIN_CFG = null;
+const adminHashes = () => (PIN_CFG && PIN_CFG.admins.length) ? PIN_CFG.admins : CONFIG.ADMIN_PIN_HASHES;
+const allowedHashes = () => (PIN_CFG && (PIN_CFG.users.length || PIN_CFG.admins.length))
+  ? [...PIN_CFG.users, ...adminHashes()] : [...CONFIG.PIN_HASHES, ...CONFIG.ADMIN_PIN_HASHES];
+const splitPins = v => String(v || '').split(/[s,;/]+/).map(x => x.replace(/^'/, '').trim()).filter(Boolean);
+const isAdmin = () => adminHashes().includes(AUTH_HASH);
 const canSee = p => !p.pins || p.pins.includes(AUTH_HASH);
 const visibleProjects = () => PROJ_LIST.filter(p => p.show !== false && canSee(p));
 const sheetIdFrom = v => { v = String(v || '').trim(); const m = /\/d\/([\w-]{20,})/.exec(v); return m ? m[1] : (/^[\w-]{20,}$/.test(v) ? v : ''); };
@@ -735,9 +792,10 @@ const sheetUrl = (id, gid) => `https://docs.google.com/spreadsheets/d/${id}/edit
 async function loadRegistry(){
   try {
     const t = await fetchGviz(CONFIG.REGISTRY.sheetId, CONFIG.REGISTRY.sheet, 1);
-    const list = [];
+    const list = [], uPins = [], aPins = [];
     for (const row of t.rows){
       const c = row.c || [];
+      uPins.push(...splitPins(gStr(c[12]))); aPins.push(...splitPins(gStr(c[13])));
       const id = gStr(c[0]).trim(); if (!id) continue;
       const base = PROJECTS.find(p => p.id === id) || {};
       const sid = sheetIdFrom(gStr(c[5])) || base.sheetId; if (!sid) continue;
@@ -757,11 +815,14 @@ async function loadRegistry(){
     // ຖ້າລິ້ງ Sheet ປ່ຽນ ໃຫ້ໂຫຼດຂໍ້ມູນໃໝ່
     for (const p of list){ const old = PROJ_LIST.find(x => x.id === p.id); if (old && old.sheetId !== p.sheetId) delete PD[p.id]; }
     PROJ_LIST = list; REG = { source: 'sheet', error: '', loadedAt: new Date() };
+    PIN_CFG = { users: await Promise.all(uPins.map(sha256)), admins: await Promise.all(aPins.map(sha256)) };
   } catch (e){
     console.warn('registry', e);
     REG = { source: 'code', error: String(e && e.message || e), loadedAt: new Date() };
   }
   $('btnAdmin').hidden = !isAdmin();
+  // PIN ທີ່ຖືກລຶບອອກຈາກຊີດ → ອອກຈາກລະບົບ
+  if (REG.source === 'sheet' && AUTH_HASH && !allowedHashes().includes(AUTH_HASH)){ store.del(AUTH_KEY); AUTH_HASH = null; location.hash = ''; location.reload(); }
 }
 async function fetchProject(p, full){
   const d = { items:[], cats:DEFAULT_CATEGORIES.slice(), catNotes:{}, notes:[], source:'loading', loadedAt:null, dailyCheck:null, full:false, error:'' };
@@ -1044,7 +1105,7 @@ function renderAdmin(){
     </div>
 
     <div class="card"><h2><span class="n">5</span>ລະຫັດ PIN</h2>
-      <p>ຕອນນີ້ມີ PIN ${CONFIG.PIN_HASHES.length} ລະຫັດ (ເຈົ້າຂອງ ${CONFIG.ADMIN_PIN_HASHES.length}). PIN ເກັບໃນໂຄດແອັບ ແບບເຂົ້າລະຫັດ: ການປ່ຽນ PIN ຫຼື ເພີ່ມ PIN ໃຫ້ຫຸ້ນສ່ວນແຕ່ລະຄົນ ໃຫ້ແຈ້ງຜູ້ພັດທະນາ.</p>
+      <p>${PIN_CFG && (PIN_CFG.users.length || PIN_CFG.admins.length) ? 'ໃຊ້ PIN ຈາກ Google Sheet: ຫຸ້ນສ່ວນ ' + PIN_CFG.users.length + ' ລະຫັດ · ຜູ້ດູແລ ' + adminHashes().length + ' ລະຫັດ.' : 'ຕອນນີ້ໃຊ້ PIN ສຳຮອງໃນໂຄດ.'} ປ່ຽນ PIN ໄດ້ເອງ: ເປີດແທັບ “ຕັ້ງຄ່າແອັບ” → ຖັນ M (PIN ຫຸ້ນສ່ວນ, ຫຼາຍລະຫັດ ຂັ້ນດ້ວຍ ,) ແລະ ຖັນ N (PIN ຜູ້ດູແລ). ລຶບ PIN ຂອງໃຜອອກ = ຄົນນັ້ນຖືກອອກຈາກລະບົບ ຕອນເປີດແອັບຄັ້ງຕໍ່ໄປ.</p>
       <p class="muted" style="font-size:12.5px">PIN ກັນຄົນທົ່ວໄປບໍ່ໃຫ້ເຫັນຕົວເລກ. ຂໍ້ມູນແທ້ປ້ອງກັນດ້ວຍການແບ່ງປັນຂອງ Google Sheet.</p>
     </div>`;
   $('btnReload').onclick = async () => { spin(true); await loadRegistry(); spin(false); renderAdmin(); };
@@ -1239,54 +1300,58 @@ function drawCharts(A){
 }
 
 /* ---------- Tables ---------- */
-const cur = c => `<span class="cur ${c === 'THB' ? 'thb' : ''}">${c}</span>`;
+const cur = c => `<span class="cur ${c === 'THB' ? 'thb' : 'lak'}">${c}</span>`;
 const TABLES = {
   daily: {
     info: rows => `${rows.length} ວັນ`,
     cols: [
       { k:'date', l:'ວັນທີ', f:r => fmtDate(r.date) },
-      { k:'n', l:'ຈຳນວນລາຍການ', r:1, f:r => r.n },
-      { k:'billCount', l:'ໃບບິນ', r:1, f:r => r.billCount },
-      { k:'mat', l:'ຄ່າວັດສະດຸ & ອື່ນໆ (LAK)', r:1, f:r => r.mat ? fmt(r.mat) : '-' },
-      { k:'lab', l:'ຄ່າແຮງງານ / ຄ່າຊ່າງ (LAK)', r:1, f:r => r.lab ? fmt(r.lab) : '-' },
-      { k:'lak', l:'ລວມປະຈຳວັນ (LAK)', r:1, f:r => r.lak ? `<b>${fmt(r.lak)}</b>` : '-' },
-      { k:'cum', l:'ຍອດສະສົມ (LAK)', r:1, f:r => fmt(r.cum) },
-      { k:'thb', l:'ລວມ (THB)', r:1, f:r => r.thb ? fmt(r.thb) + cur('THB') : '-' }
+      { k:'n', l:'ຈຳນວນລາຍການ', r:1, h:'hl', f:r => r.n },
+      { k:'billCount', l:'ໃບບິນ', r:1, h:'hp', f:r => r.billCount },
+      { k:'mat', l:'ຄ່າວັດສະດຸ (LAK)', r:1, h:'hp', f:r => r.mat ? fmt(r.mat) : '-' },
+      { k:'lab', l:'ຄ່າແຮງງານ (LAK)', r:1, h:'hp', f:r => r.lab ? fmt(r.lab) : '-' },
+      { k:'lak', l:'ລວມວັນນີ້ (LAK)', r:1, f:r => r.lak ? `<b>${fmt(r.lak)}</b>` : '-' },
+      { k:'cum', l:'ສະສົມ (LAK)', r:1, f:r => fmt(r.cum) },
+      { k:'thb', l:'THB', r:1, h:'hp', f:r => r.thb ? fmt(r.thb) + cur('THB') : '-' }
     ],
     foot: rows => ['ລວມທັງໝົດ', rows.reduce((s,r)=>s+r.n,0), S.A.bills, fmt(S.A.matLak), S.A.labLak ? fmt(S.A.labLak) : '-', fmt(S.A.totalLak), '', S.A.totalThb ? fmt(S.A.totalThb)+cur('THB') : '-']
   },
   cat: {
     info: rows => `${rows.length} ໝວດໝູ່`,
     cols: [
-      { k:'no', l:'ລ/ດ', r:1, f:r => r.no },
-      { k:'name', l:'ໝວດໝູ່ວັດສະດຸ', f:r => esc(r.name) + (r.name === CONFIG.LABOR_CATEGORY ? ' <span class="swatch" style="display:inline-block;background:var(--lab)"></span>' : '') },
-      { k:'n', l:'ຈຳນວນລາຍການ', r:1, f:r => r.n },
+      { k:'no', l:'ລ/ດ', r:1, h:'hl', f:r => r.no },
+      { k:'name', l:'ໝວດໝູ່', wrap:1, f:r => esc(r.name) + (r.name === CONFIG.LABOR_CATEGORY ? ' <span class="swatch" style="display:inline-block;background:var(--lab)"></span>' : '') },
+      { k:'n', l:'ລາຍການ', r:1, h:'hp', f:r => r.n },
       { k:'lak', l:'ມູນຄ່າລວມ (LAK)', r:1, f:r => r.lak ? fmt(r.lak) : '-' },
-      { k:'thb', l:'ມູນຄ່າລວມ (THB)', r:1, f:r => r.thb ? fmt(r.thb) + cur('THB') : '-' },
-      { k:'pct', l:'ສັດສ່ວນ LAK', r:1, f:r => `<span class="bar-mini" style="width:${Math.max(2, r.pct*0.6)}px"></span> ${r.pct.toFixed(1)}%` },
-      { k:'note', l:'ໝາຍເຫດ / ລາຍການຫຼັກ', wrap:1, f:r => `<span class="muted">${esc(r.note)}</span>` }
+      { k:'thb', l:'THB', r:1, h:'hp', f:r => r.thb ? fmt(r.thb) + cur('THB') : '-' },
+      { k:'pct', l:'ສັດສ່ວນ', r:1, f:r => `<span class="bar-mini" style="width:${Math.max(2, r.pct*0.6)}px"></span> ${r.pct.toFixed(1)}%` },
+      { k:'note', l:'ໝາຍເຫດ / ລາຍການຫຼັກ', wrap:1, h:'hl', f:r => `<span class="muted">${esc(r.note)}</span>` }
     ],
     foot: rows => ['', 'ລວມທັງໝົດ', rows.reduce((s,r)=>s+r.n,0), fmt(S.A.totalLak), S.A.totalThb ? fmt(S.A.totalThb)+cur('THB') : '-', S.A.totalLak ? '100.0%' : '-', '']
   },
   items: {
     info: rows => `${rows.length} ລາຍການ · ${new Set(rows.map(r=>r.billId)).size} ໃບບິນ`,
     cols: [
-      { k:'billId', l:'ລະຫັດບິນ', f:r => `<b>${esc(r.billId)}</b>` },
+      { k:'billId', l:'ບິນ', h:'hp', f:r => `<b>${esc(r.billId)}</b>` },
       { k:'date', l:'ວັນທີ', f:r => fmtDate(r.date) },
-      { k:'billNo', l:'ເລກທີບິນ', f:r => esc(r.billNo) },
-      { k:'vendor', l:'ຮ້ານຄ້າ / ຜູ້ຂາຍ', f:r => esc(r.vendor) },
-      { k:'buyer', l:'ຜູ້ຊື້ / ໜ້າງານ', f:r => esc(r.buyer) },
-      { k:'name', l:'ຊື່ສິນຄ້າ', wrap:1, f:r => `${esc(r.name)}${r.detail ? `<br><span class="muted">${esc(r.detail)}</span>` : ''}` },
-      { k:'cat', l:'ໝວດໝູ່', f:r => esc(r.cat) },
-      { k:'qty', l:'ຈຳນວນ', r:1, f:r => fmtQty(r.qty) },
-      { k:'unit', l:'ຫົວໜ່ວຍ', f:r => esc(r.unit) },
-      { k:'price', l:'ລາຄາຕໍ່ໜ່ວຍ', r:1, f:r => fmt(r.price) },
-      { k:'amount', l:'ຈຳນວນເງິນລວມ', r:1, f:r => `<b>${fmt(r.amount)}</b>${cur(r.cur)}` },
-      { k:'note', l:'ໝາຍເຫດ', wrap:1, f:r => `<span class="muted">${esc(r.note)}</span>` }
+      { k:'billNo', l:'ເລກທີບິນ', h:'hl', f:r => esc(r.billNo) },
+      { k:'vendor', l:'ຮ້ານຄ້າ', h:'hp', wrap:1, f:r => esc(r.vendor) },
+      { k:'buyer', l:'ຜູ້ຊື້ / ໜ້າງານ', h:'hl', f:r => esc(r.buyer) },
+      { k:'name', l:'ຊື່ສິນຄ້າ', wrap:1, f:r => `${esc(r.name)}${r.detail ? `<br><span class="muted dt">${esc(r.detail)}</span>` : ''}` },
+      { k:'cat', l:'ໝວດໝູ່', h:'hl', f:r => esc(r.cat) },
+      { k:'qty', l:'ຈຳນວນ', r:1, f:r => fmtQty(r.qty) + (r.unit ? ` <span class="muted">${esc(r.unit)}</span>` : '') },
+      { k:'unit', l:'ຫົວໜ່ວຍ', h:'hm', f:r => esc(r.unit) },
+      { k:'price', l:'ລາຄາ/ໜ່ວຍ', r:1, h:'hl', f:r => fmt(r.price) },
+      { k:'amount', l:'ເປັນເງິນ', r:1, f:r => `<b>${fmt(r.amount)}</b>${cur(r.cur)}` },
+      { k:'note', l:'ໝາຍເຫດ', wrap:1, h:'hl', f:r => `<span class="muted">${esc(r.note)}</span>` }
     ],
     foot: () => null
   }
 };
+document.getElementById('btnCols').addEventListener('click', e => {
+  const w = document.querySelector('.tbl-wrap'); w.classList.toggle('all');
+  e.currentTarget.textContent = w.classList.contains('all') ? '↔ ຫຍໍ້ຖັນ' : '↔ ທຸກຖັນ';
+});
 function sortRows(rows, s){
   return rows.slice().sort((a,b) => {
     const x = a[s.k], y = b[s.k];
@@ -1300,12 +1365,12 @@ function renderTable(){
   if (S.tab === 'items') rows = rows; // ສະແດງທຸກລາຍການ
   $('tblInfo').textContent = T.info(rows);
   const head = '<thead><tr>' + T.cols.map(c =>
-    `<th data-k="${c.k}" class="${c.r ? 'r ' : ''}${s.k === c.k ? 'sorted' : ''}">${c.l}<span class="arr">${s.k === c.k ? (s.d > 0 ? '▲' : '▼') : '↕'}</span></th>`).join('') + '</tr></thead>';
+    `<th data-k="${c.k}" class="${c.r ? 'r ' : ''}${c.h || ''} ${s.k === c.k ? 'sorted' : ''}">${c.l}<span class="arr">${s.k === c.k ? (s.d > 0 ? '▲' : '▼') : '↕'}</span></th>`).join('') + '</tr></thead>';
   const body = rows.length
-    ? '<tbody>' + rows.map(r => '<tr>' + T.cols.map(c => `<td class="${c.r ? 'r num' : ''}${c.wrap ? ' wrap-cell' : ''}">${c.f(r)}</td>`).join('') + '</tr>').join('') + '</tbody>'
+    ? '<tbody>' + rows.map(r => '<tr>' + T.cols.map(c => `<td class="${c.r ? 'r num' : ''}${c.wrap ? ' wrap-cell' : ''} ${c.h || ''}">${c.f(r)}</td>`).join('') + '</tr>').join('') + '</tbody>'
     : `<tbody><tr><td colspan="${T.cols.length}" class="empty">ບໍ່ພົບຂໍ້ມູນຕາມຕົວກອງ</td></tr></tbody>`;
   const f = rows.length ? T.foot(rows) : null;
-  const foot = f ? '<tfoot><tr>' + f.map((v,i) => `<td class="${T.cols[i].r ? 'r num' : ''}">${v}</td>`).join('') + '</tr></tfoot>' : '';
+  const foot = f ? '<tfoot><tr>' + f.map((v,i) => `<td class="${T.cols[i].r ? 'r num' : ''} ${T.cols[i].h || ''}">${v}</td>`).join('') + '</tr></tfoot>' : '';
   $('tbl').innerHTML = head + body + foot;
   $('tbl').querySelectorAll('th').forEach(th => th.addEventListener('click', () => {
     const k = th.dataset.k, cs = S.sort[S.tab];
@@ -1352,7 +1417,7 @@ try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () =
    BOOT
    ===================================================================== */
 let booted = false;
-async function boot(){ if (booted) return; booted = true; $('btnAdmin').hidden = !isAdmin(); spin(true); await loadRegistry(); spin(false); route(); }
+async function boot(){ if (booted) return; booted = true; $('btnAdmin').hidden = !isAdmin(); if (!REG.loadedAt || Date.now() - REG.loadedAt > 5000){ spin(true); await loadRegistry(); spin(false); } route(); }
 if (isAuthed()){ $('gate').hidden = true; boot(); } else showGate();
 </script>
 </body>
