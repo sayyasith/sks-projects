@@ -1,0 +1,17 @@
+{
+  "name": "SKS ໂຄງການກໍ່ສ້າງ",
+  "short_name": "SKS ໂຄງການ",
+  "description": "ຕິດຕາມລາຍຈ່າຍວັດສະດຸ ແລະ ຄ່າແຮງງານ ແຍກຕາມໂຄງການ — Sithkhounsap Construction",
+  "lang": "lo",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1f1b18",
+  "theme_color": "#1f1b18",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

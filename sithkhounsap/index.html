@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>SKS ໂຄງການກໍ່ສ້າງ</title>
+<meta name="description" content="ແອັບຕິດຕາມລາຍຈ່າຍວັດສະດຸ ແລະ ຄ່າແຮງງານ ແຍກຕາມໂຄງການ — Sithkhounsap Construction">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SKS ໂຄງການ">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1f1b18">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f3f4f6; --surface:#ffffff; --surface-2:#f8fafc; --border:#e2e8f0;
+  --text:#0f172a; --text-2:#475569; --text-3:#64748b;
+  --brand:#1f1b18; --brand-ink:#ffffff; --accent:#e2791e;
+  --mat:#257de0; --lab:#f47230; --cum:#334155; --seq:#257de0;
+  --good:#15803d; --warn:#b45309; --bad:#b91c1c;
+  --grid:#e5e7eb; --shadow:0 1px 2px rgba(15,23,42,.06),0 1px 3px rgba(15,23,42,.08);
+  --radius:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#0b1120; --surface:#151c2c; --surface-2:#1b2436; --border:#2a3448;
+    --text:#e8edf5; --text-2:#a9b4c6; --text-3:#8391a7;
+    --brand:#14110f; --brand-ink:#ffffff; --accent:#ee8a32;
+    --mat:#338ced; --lab:#e76624; --cum:#cbd5e1; --seq:#338ced;
+    --good:#22c55e; --warn:#f59e0b; --bad:#f87171;
+    --grid:#26314a; --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0b1120; --surface:#151c2c; --surface-2:#1b2436; --border:#2a3448;
+  --text:#e8edf5; --text-2:#a9b4c6; --text-3:#8391a7;
+  --brand:#14110f; --brand-ink:#ffffff; --accent:#ee8a32;
+  --mat:#338ced; --lab:#e76624; --cum:#cbd5e1; --seq:#338ced;
+  --good:#22c55e; --warn:#f59e0b; --bad:#f87171;
+  --grid:#26314a; --shadow:none;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:"Noto Sans Lao","Phetsarath OT",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+
+/* ---------- PIN gate ---------- */
+#gate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(160deg,#14110f 0%,#2a241f 60%,#3d332b 100%)}
+#gate::before{content:"";position:absolute;inset:auto 0 0 0;height:6px;background:#e2791e}
+#gate[hidden]{display:none}
+.gate-card{width:100%;max-width:360px;background:var(--surface);border-radius:16px;padding:28px 22px;box-shadow:0 20px 50px rgba(0,0,0,.35);text-align:center}
+.gate-logo{display:block;background:#fff;border-radius:12px;padding:10px 14px;margin:0 auto 14px;max-width:240px}
+.gate-logo img{display:block;width:100%;height:auto}
+.gate-card h1{font-size:18px;margin:0 0 4px}
+.gate-card p{margin:0 0 18px;color:var(--text-2);font-size:14px}
+.pin-input{width:100%;text-align:center;letter-spacing:.5em;font-size:26px;padding:12px 10px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-2);outline:none}
+.pin-input:focus{border-color:var(--mat)}
+.gate-err{min-height:22px;color:var(--bad);font-size:13px;margin:8px 0 6px}
+.btn-primary{width:100%;border:0;border-radius:12px;padding:12px;background:var(--brand);color:var(--brand-ink);font-weight:600;cursor:pointer}
+:root[data-theme="dark"] .btn-primary{background:var(--mat)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn-primary{background:var(--mat)}}
+
+/* ---------- Header ---------- */
+header.top{background:var(--brand);color:var(--brand-ink);position:sticky;top:0;z-index:20}
+.top-inner{display:flex;align-items:center;gap:12px;padding:10px 16px;max-width:1240px;margin:0 auto}
+.logo{flex:none;width:44px;height:44px;border-radius:10px;background:#fff;padding:3px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--accent)}
+.logo img{width:100%;height:100%;object-fit:contain;display:block}
+.title{min-width:0;flex:1}
+.title b{display:block;font-size:16px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title span{display:block;font-size:12.5px;opacity:.8;line-height:1.35}
+.top-actions{display:flex;gap:6px;flex:none}
+.icon-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;border-radius:10px;padding:8px 10px;cursor:pointer;font-size:13.5px;white-space:nowrap}
+.icon-btn:hover{background:rgba(255,255,255,.16)}
+.icon-btn svg{width:17px;height:17px}
+.icon-btn .lbl{display:none}
+@media (min-width:720px){.icon-btn .lbl{display:inline}}
+.spin svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.statusbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 4px;font-size:13px;color:var(--text-2)}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;background:var(--surface);border:1px solid var(--border)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--text-3)}
+.dot.live{background:var(--good)} .dot.sample{background:var(--warn)}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow);min-width:0}
+.kpi:first-child{grid-column:1/-1}
+.kpi .k-label{font-size:12.5px;color:var(--text-2);display:flex;align-items:center;gap:6px}
+.kpi .k-val{font-size:20px;font-weight:700;margin-top:2px;line-height:1.25;overflow-wrap:anywhere}
+.kpi:first-child .k-val{font-size:26px}
+.kpi .k-val small{font-size:12px;font-weight:600;color:var(--text-3);margin-left:4px;white-space:nowrap}
+@media (max-width:420px){.kpi:not(:first-child) .k-val{font-size:17px}}
+.kpi .k-sub{font-size:12px;color:var(--text-3);margin-top:2px}
+.swatch{width:10px;height:10px;border-radius:3px;flex:none}
+@media (min-width:980px){.kpis{grid-template-columns:1.4fr 1fr 1fr 1fr 1fr}.kpi:first-child{grid-column:auto}}
+
+/* ---------- Filters ---------- */
+.filters{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px;box-shadow:var(--shadow)}
+.f{display:flex;flex-direction:column;gap:3px;min-width:0}
+.f label{font-size:12px;color:var(--text-2)}
+.f input,.f select{width:100%;min-width:0;border:1px solid var(--border);background:var(--surface-2);border-radius:9px;padding:8px 10px;font-size:14px;outline:none}
+.f input:focus,.f select:focus{border-color:var(--mat)}
+.f.search{grid-column:1/-1}
+.f-actions{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--text-3)}
+.link-btn{border:0;background:none;color:var(--mat);cursor:pointer;padding:4px 0;font-weight:600}
+@media (min-width:860px){.filters{grid-template-columns:150px 150px 1.3fr 130px 1.5fr}.f.search{grid-column:auto}}
+
+/* ---------- Panels ---------- */
+.grid2{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
+@media (min-width:980px){.grid2{grid-template-columns:1.35fr 1fr}}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);min-width:0}
+.panel h2{font-size:15px;margin:0 0 2px}
+.panel .sub{font-size:12.5px;color:var(--text-3);margin:0 0 10px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--text-2);margin-bottom:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.lg-line{width:16px;height:0;border-top:2px solid var(--cum)}
+.chart-box{position:relative;height:280px}
+.empty{padding:40px 10px;text-align:center;color:var(--text-3);font-size:14px}
+
+/* ---------- Tabs & tables ---------- */
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 -2px 10px;padding:2px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:1px solid var(--border);background:var(--surface-2);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:13.5px;color:var(--text-2)}
+.tab[aria-selected="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+:root[data-theme="dark"] .tab[aria-selected="true"]{background:var(--mat);border-color:var(--mat)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tab[aria-selected="true"]{background:var(--mat);border-color:var(--mat)}}
+.table-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:12.5px;color:var(--text-3)}
+.tool-btns{display:flex;gap:6px}
+.sm-btn{border:1px solid var(--border);background:var(--surface-2);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:12.5px;color:var(--text-2)}
+.sm-btn:hover{border-color:var(--mat);color:var(--text)}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;vertical-align:top}
+td.wrap-cell{white-space:normal;min-width:180px;max-width:320px}
+th{position:sticky;top:0;background:var(--surface-2);font-weight:600;font-size:12.5px;color:var(--text-2);cursor:pointer;user-select:none}
+th.r,td.r{text-align:right}
+th .arr{opacity:.35;margin-left:3px;font-size:10px}
+th.sorted .arr{opacity:1;color:var(--mat)}
+tbody tr:hover td{background:var(--surface-2)}
+tfoot td{font-weight:700;background:var(--surface-2);border-bottom:0}
+.cur{display:inline-block;font-size:10.5px;font-weight:700;border-radius:5px;padding:0 5px;margin-left:5px;vertical-align:1px;border:1px solid var(--border);color:var(--text-2)}
+.cur.thb{border-color:var(--lab);color:var(--lab)}
+.cat-pill{display:inline-flex;align-items:center;gap:6px}
+.bar-mini{height:6px;border-radius:3px;background:var(--seq);display:inline-block;vertical-align:middle}
+.muted{color:var(--text-3)}
+
+.notes{margin-top:14px}
+.notes ol{margin:0;padding-left:20px;font-size:13.5px;color:var(--text-2)}
+.notes li{margin:4px 0}
+/* ---------- Home: project list ---------- */
+.hero{margin:16px 0 6px}
+.hero h1{font-size:22px;margin:0;line-height:1.3}
+.hero p{margin:2px 0 0;color:var(--text-2);font-size:13.5px}
+.sum-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 16px}
+.sum-strip .kpi:first-child{grid-column:auto}
+.sum-strip .k-val{font-size:18px}
+@media (max-width:520px){.sum-strip{grid-template-columns:1fr 1fr}.sum-strip .kpi:first-child{grid-column:1/-1}}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.pcard{position:relative;display:flex;flex-direction:column;gap:10px;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:var(--shadow);cursor:pointer;color:inherit;text-decoration:none;overflow:hidden;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease;animation:rise .35s ease both}
+.pcard:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 10px 28px rgba(0,0,0,.10)}
+.pcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--accent)}
+.pcard .p-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pcard .p-code{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.02em}
+.pcard h3{margin:2px 0 0;font-size:17px;line-height:1.35}
+.pcard .p-desc{font-size:13px;color:var(--text-2)}
+.badge{flex:none;font-size:11.5px;font-weight:600;border-radius:999px;padding:3px 10px;background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good);white-space:nowrap}
+.badge.done{background:var(--surface-2);color:var(--text-3)}
+.pcard .p-total{font-size:24px;font-weight:700;line-height:1.2}
+.pcard .p-total small{font-size:12px;color:var(--text-3);margin-left:4px}
+.split{display:flex;height:8px;border-radius:5px;overflow:hidden;background:var(--surface-2);gap:2px}
+.split i{display:block;height:100%}
+.p-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:12px;color:var(--text-3)}
+.p-meta b{display:block;color:var(--text);font-size:13.5px}
+.p-foot{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--text-3);border-top:1px dashed var(--border);padding-top:9px}
+.p-foot .go{color:var(--accent);font-weight:700}
+.pcard.add{align-items:center;justify-content:center;text-align:center;border-style:dashed;box-shadow:none;cursor:default;min-height:180px;color:var(--text-2)}
+.pcard.add::before{display:none}
+.pcard.add:hover{transform:none;border-color:var(--border)}
+.pcard.add .plus{width:44px;height:44px;border-radius:50%;border:2px dashed var(--text-3);display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--text-3)}
+.skel{background:linear-gradient(90deg,var(--surface-2) 25%,var(--border) 50%,var(--surface-2) 75%);background-size:200% 100%;animation:shimmer 1.2s linear infinite;border-radius:6px;color:transparent!important}
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.install{display:flex;align-items:center;gap:12px;margin-top:16px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;font-size:13.5px}
+.install img{width:40px;height:40px;border-radius:10px;flex:none}
+.install div{flex:1;min-width:0}
+.install .btn-inst{flex:none;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;padding:9px 14px;cursor:pointer}
+/* ---------- notice / insights / budget ---------- */
+.notice{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);font-size:14px}
+.notice b{color:var(--accent)}
+.meter{height:8px;border-radius:5px;background:var(--surface-2);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;border-radius:5px}
+.insights{margin:0 0 14px}
+.insights h2{font-size:15px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.ins-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}
+.ins{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--text-3);border-radius:10px;padding:10px 12px;font-size:13.5px;animation:rise .3s ease both}
+.ins svg{flex:none;width:20px;height:20px;margin-top:1px}
+.ins .lv{display:block;font-size:11px;font-weight:700;letter-spacing:.02em}
+.ins.good{border-left-color:var(--good)} .ins.good .lv,.ins.good svg{color:var(--good)}
+.ins.warn{border-left-color:var(--warn)} .ins.warn .lv,.ins.warn svg{color:var(--warn)}
+.ins.bad{border-left-color:var(--bad)} .ins.bad .lv,.ins.bad svg{color:var(--bad)}
+.ins.info{border-left-color:var(--mat)} .ins.info .lv,.ins.info svg{color:var(--mat)}
+/* ---------- guide & admin pages ---------- */
+.page{max-width:880px;margin:0 auto}
+.page h1{font-size:22px;margin:16px 0 4px}
+.page > p.lead{margin:0 0 14px;color:var(--text-2)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin:0 0 12px;box-shadow:var(--shadow)}
+.card h2{font-size:16px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.card h2 .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+.card p,.card li{font-size:14px;color:var(--text-2)}
+.card ul,.card ol{margin:6px 0 0;padding-left:20px}
+.card li{margin:4px 0}
+.card li b,.card p b{color:var(--text)}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;margin:8px 0}
+.flow span{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:5px 10px;color:var(--text)}
+.flow i{font-style:normal;color:var(--accent);font-weight:700}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);border-radius:10px;padding:9px 13px;font-size:13.5px;font-weight:600;text-decoration:none;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.kv{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:4px 12px;font-size:13.5px;margin-top:8px}
+.kv dt{color:var(--text-3)} .kv dd{margin:0;overflow-wrap:anywhere}
+.ok{color:var(--good);font-weight:700} .no{color:var(--bad);font-weight:700}
+code.k{background:var(--surface-2);border:1px solid var(--border);border-radius:5px;padding:0 5px;font-size:12.5px;color:var(--text)}
+.crumb{display:flex;align-items:center;gap:8px;margin:14px 0 0;font-size:13px;color:var(--text-2)}
+.crumb button{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:5px 12px;cursor:pointer;color:var(--text)}
+.crumb b{color:var(--text)}
+@media (prefers-reduced-motion: reduce){.pcard,.skel{animation:none}.pcard{transition:none}}
+footer{color:var(--text-3);font-size:12px;text-align:center;padding:22px 16px 30px}
+
+@media print{
+  header.top,.filters,.tabs,.table-tools .tool-btns,#gate,.statusbar .chip.act{display:none!important}
+  body{background:#fff}
+  .panel,.kpi{box-shadow:none;break-inside:avoid}
+  .tbl-wrap{overflow:visible;border:0}
+}
+</style>
+</head>
+<body>
+
+<!-- ========== PIN GATE ========== -->
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <form class="gate-card" id="gateForm" autocomplete="off">
+    <div class="gate-logo"><img src="logo-full.png" alt="Sithkhounsap Construction" width="640" height="512"></div>
+    <h1 id="gateTitle">ລະບົບຕິດຕາມໂຄງການກໍ່ສ້າງ</h1>
+    <p>ໃສ່ລະຫັດ PIN ເພື່ອເຂົ້າເບິ່ງລາຍຈ່າຍໂຄງການ<br><span class="muted">(ສະເພາະຫຸ້ນສ່ວນ)</span></p>
+    <input id="pin" class="pin-input num" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" aria-label="ລະຫັດ PIN" required>
+    <div class="gate-err" id="gateErr" role="alert"></div>
+    <button class="btn-primary" type="submit">ເຂົ້າສູ່ລະບົບ</button>
+  </form>
+</div>
+
+<!-- ========== HEADER ========== -->
+<header class="top">
+  <div class="top-inner">
+    <a class="logo" href="#" title="ໂຄງການທັງໝົດ"><img src="logo-mark.png" alt="SKS" width="256" height="256"></a>
+    <div class="title">
+      <b id="hdrTitle">SKS ໂຄງການກໍ່ສ້າງ</b>
+      <span id="hdrSub">ຕິດຕາມລາຍຈ່າຍວັດສະດຸ ແລະ ຄ່າແຮງງານ ແຍກຕາມໂຄງການ</span>
+    </div>
+    <div class="top-actions">
+      <a class="icon-btn" id="btnGuide" href="#guide" title="ຄູ່ມືການໃຊ້ງານ">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/></svg>
+        <span class="lbl">ຄູ່ມື</span>
+      </a>
+      <a class="icon-btn" id="btnAdmin" href="#admin" title="ຫຼັງບ້ານ / ຕັ້ງຄ່າ" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        <span class="lbl">ຫຼັງບ້ານ</span>
+      </a>
+      <button class="icon-btn" id="btnRefresh" title="ໂຫຼດຂໍ້ມູນລ່າສຸດ">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        <span class="lbl">ໂຫຼດຂໍ້ມູນໃໝ່</span>
+      </button>
+      <button class="icon-btn" id="btnLock" title="ລັອກໜ້າຈໍ">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <span class="lbl">ລັອກ</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ========== HOME: project list ========== -->
+  <section id="viewHome" hidden>
+    <div class="hero">
+      <h1>ໂຄງການທັງໝົດ</h1>
+      <p id="homeSub">ເລືອກໂຄງການເພື່ອເບິ່ງລາຍຈ່າຍ ແລະ ຄ່າແຮງງານ</p>
+    </div>
+    <div class="sum-strip" id="sumStrip"></div>
+    <div class="plist" id="plist"></div>
+    <div class="install" id="installBox" hidden>
+      <img src="icon-192.png" alt="">
+      <div><b>ຕິດຕັ້ງເປັນແອັບໃນມືຖື</b><br><span class="muted" id="installHint">ເປີດໄດ້ຈາກໜ້າຈໍຫຼັກ ຄືແອັບທົ່ວໄປ</span></div>
+      <button class="btn-inst" id="btnInstall" type="button">ຕິດຕັ້ງ</button>
+    </div>
+  </section>
+
+  <!-- ========== PROJECT DASHBOARD ========== -->
+  <div id="viewProject" hidden>
+  <div class="crumb"><button type="button" id="btnBack">← ໂຄງການທັງໝົດ</button><span>/</span><b id="crumbName"></b></div>
+  <div class="statusbar">
+    <span class="chip" id="srcChip"><span class="dot" id="srcDot"></span><span id="srcText">ກຳລັງໂຫຼດຂໍ້ມູນ…</span></span>
+    <span class="chip" id="checkChip" hidden></span>
+  </div>
+
+  <div class="notice" id="pNote" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none;color:var(--accent)"><path d="M3 11l15-6v14L3 13z"/><path d="M7 13v5a2 2 0 0 0 4 0v-4"/></svg><div><b>ປະກາດ: </b><span id="pNoteText"></span></div></div>
+  <!-- KPI -->
+  <section class="kpis" aria-label="ສະຫຼຸບຕົວເລກຫຼັກ">
+    <div class="kpi">
+      <div class="k-label">ຍອດລວມທັງໝົດ (LAK)</div>
+      <div class="k-val num" id="kTotal">–</div>
+      <div class="k-sub" id="kTotalSub"></div>
+      <div id="kBudget" hidden><div class="meter"><i id="kBudgetBar"></i></div><div class="k-sub" id="kBudgetText"></div></div>
+    </div>
+    <div class="kpi">
+      <div class="k-label"><span class="swatch" style="background:var(--mat)"></span>ຍອດຄ່າວັດສະດຸ (LAK)</div>
+      <div class="k-val num" id="kMat">–</div>
+      <div class="k-sub" id="kMatSub"></div>
+    </div>
+    <div class="kpi">
+      <div class="k-label"><span class="swatch" style="background:var(--lab)"></span>ຍອດຄ່າແຮງງານ / ຄ່າຊ່າງ (LAK)</div>
+      <div class="k-val num" id="kLab">–</div>
+      <div class="k-sub" id="kLabSub"></div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">ຍອດລວມເງິນບາດ (THB)</div>
+      <div class="k-val num" id="kThb">–</div>
+      <div class="k-sub" id="kThbSub"></div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">ຈຳນວນໃບບິນ & ສະເລ່ຍຕໍ່ວັນ</div>
+      <div class="k-val num" id="kBills">–</div>
+      <div class="k-sub" id="kBillsSub"></div>
+    </div>
+  </section>
+
+  <section class="insights" id="insights" aria-label="ຈຸດທີ່ຄວນສັງເກດ">
+    <h2>ຈຸດທີ່ຄວນສັງເກດ <span class="muted" style="font-weight:400;font-size:12.5px">(ຄິດໄລ່ອັດຕະໂນມັດຈາກຂໍ້ມູນທັງໝົດຂອງໂຄງການ)</span></h2>
+    <div class="ins-list" id="insList"></div>
+  </section>
+
+  <!-- Filters -->
+  <section class="filters" aria-label="ຕົວກອງຂໍ້ມູນ">
+    <div class="f"><label for="fStart">ວັນທີເລີ່ມ</label><input type="date" id="fStart"></div>
+    <div class="f"><label for="fEnd">ວັນທີສິ້ນສຸດ</label><input type="date" id="fEnd"></div>
+    <div class="f"><label for="fCat">ໝວດໝູ່ວັດສະດຸ</label><select id="fCat"><option value="">ທັງໝົດ</option></select></div>
+    <div class="f"><label for="fCur">ສະກຸນເງິນ</label>
+      <select id="fCur"><option value="">ທັງໝົດ</option><option value="LAK">LAK (ກີບ)</option><option value="THB">THB (ບາດ)</option></select></div>
+    <div class="f search"><label for="fQ">ຄົ້ນຫາ</label><input type="search" id="fQ" placeholder="ຊື່ສິນຄ້າ / ຮ້ານຄ້າ / ເລກທີບິນ…"></div>
+    <div class="f-actions"><span id="fCount"></span><button class="link-btn" id="fReset" type="button">ລ້າງຕົວກອງ</button></div>
+  </section>
+
+  <!-- Charts -->
+  <section class="grid2">
+    <div class="panel">
+      <h2>ລາຍຈ່າຍລາຍວັນ & ຍອດສະສົມ</h2>
+      <p class="sub">ເງິນກີບ (LAK) · ແທ່ງ = ລາຍຈ່າຍປະຈຳວັນ, ເສັ້ນ = ຍອດສະສົມ</p>
+      <div class="legend">
+        <span><span class="swatch" style="background:var(--mat)"></span>ຄ່າວັດສະດຸ</span>
+        <span><span class="swatch" style="background:var(--lab)"></span>ຄ່າແຮງງານ / ຄ່າຊ່າງ</span>
+        <span><span class="lg-line"></span>ຍອດສະສົມ</span>
+      </div>
+      <div class="chart-box"><canvas id="chDaily" aria-label="ກຣາຟລາຍຈ່າຍລາຍວັນ"></canvas></div>
+    </div>
+    <div class="panel">
+      <h2>ສັດສ່ວນລາຍຈ່າຍຕາມໝວດໝູ່</h2>
+      <p class="sub">ເງິນກີບ (LAK) · ລຽງຈາກຫຼາຍຫາໜ້ອຍ</p>
+      <div class="chart-box" id="catBox"><canvas id="chCat" aria-label="ກຣາຟສັດສ່ວນຕາມໝວດໝູ່"></canvas></div>
+    </div>
+  </section>
+
+  <!-- Tables -->
+  <section class="panel" style="margin-top:14px">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="daily" aria-selected="true">1. ສະຫຼຸບລາຍວັນ</button>
+      <button class="tab" role="tab" data-tab="cat" aria-selected="false">2. ສະຫຼຸບຕາມໝວດໝູ່</button>
+      <button class="tab" role="tab" data-tab="items" aria-selected="false">3. ລາຍການບິນທັງໝົດ</button>
+    </div>
+    <div class="table-tools">
+      <span id="tblInfo"></span>
+      <div class="tool-btns">
+        <button class="sm-btn" id="btnCsv" type="button">⬇ Excel (CSV)</button>
+        <button class="sm-btn" id="btnPrint" type="button">🖨 ພິມ / PDF</button>
+      </div>
+    </div>
+    <div class="tbl-wrap"><table id="tbl"></table></div>
+  </section>
+
+  <section class="panel notes" id="notesPanel" hidden>
+    <h2>ຂໍ້ສັງເກດ & ຈຸດກວດສອບທາງບັນຊີ</h2>
+    <p class="sub">ຈາກຊີດ “ພາບລວມ & ໝວດໝູ່”</p>
+    <ol id="notesList"></ol>
+  </section>
+  </div>
+
+  <!-- ========== GUIDE ========== -->
+  <section id="viewGuide" class="page" hidden>
+    <h1>ຄູ່ມືການໃຊ້ງານ</h1>
+    <p class="lead">ສຳລັບຫຸ້ນສ່ວນ: ເປີດແອັບແລ້ວຄວນເບິ່ງຫຍັງ ແລະ ອ່ານຕົວເລກແນວໃດ</p>
+
+    <div class="card"><h2><span class="n">1</span>ເລີ່ມຕົ້ນ</h2>
+      <ul>
+        <li>ເປີດລິ້ງ ແລ້ວໃສ່ <b>ລະຫັດ PIN</b> ທີ່ໄດ້ຮັບ. ເຄື່ອງຈະຈື່ໄວ້ 30 ມື້. ກົດ <b>ລັອກ</b> ເມື່ອໃຊ້ເຄື່ອງຄົນອື່ນ.</li>
+        <li><b>ຕິດຕັ້ງເປັນແອັບ:</b> Android ກົດປຸ່ມ “ຕິດຕັ້ງ” ໃນໜ້າຫຼັກ. iPhone ໃນ Safari ກົດ ແບ່ງປັນ (⬆) → “Add to Home Screen”.</li>
+        <li>ໜ້າຫຼັກສະແດງ <b>ທຸກໂຄງການ</b>. ກົດບັດໂຄງການເພື່ອເຂົ້າ Dashboard ຂອງໂຄງການນັ້ນ.</li>
+        <li>ກົດປຸ່ມ <b>ໂຫຼດໃໝ່</b> (ລູກສອນວົງ) ເພື່ອດຶງບິນລ່າສຸດຈາກ Google Sheet.</li>
+      </ul>
+    </div>
+
+    <div class="card"><h2><span class="n">2</span>5 ຈຸດທີ່ຕ້ອງເບິ່ງທຸກຄັ້ງ</h2>
+      <ol>
+        <li><b>ຍອດລວມ ທຽບກັບງົບປະມານ:</b> ບັດທຳອິດ. ຖ້າຕັ້ງງົບໄວ້ ຈະມີແຖບ % ທີ່ໃຊ້ໄປ (ຂຽວ = ປົກກະຕິ, ສົ້ມ = ເກີນ 80%, ແດງ = ເກີນງົບ).</li>
+        <li><b>ຈຸດທີ່ຄວນສັງເກດ:</b> ກ່ອງສີໃຕ້ບັດ. ລະບົບຊອກຫາໃຫ້ເອງ ເຊັ່ນ ບິນທີ່ອາດລົງຊ້ຳ, ມື້ທີ່ຈ່າຍຫຼາຍຜິດປົກກະຕິ, ບໍ່ມີບິນໃໝ່ດົນ. <b>ສີແດງ/ສົ້ມ ຕ້ອງກວດກັບໜ້າງານ.</b></li>
+        <li><b>ກຣາຟລາຍວັນ:</b> ແທ່ງສູງ = ມື້ທີ່ຈ່າຍຫຼາຍ (ສ່ວນຫຼາຍແມ່ນມື້ຊື້ເຫຼັກ/ປູນ). ເສັ້ນ = ຍອດສະສົມ ບອກວ່າເງິນອອກໄປໄວປານໃດ.</li>
+        <li><b>ສັດສ່ວນໝວດໝູ່:</b> ໝວດໃດກິນງົບຫຼາຍສຸດ. ໂດຍປົກກະຕິ ເຫຼັກ ແລະ ຫີນ-ຊາຍ-ປູນ ຈະສູງສຸດ.</li>
+        <li><b>ວັດສະດຸ ທຽບ ຄ່າແຮງງານ:</b> ຖ້າຄ່າແຮງງານເປັນ 0 ດົນເກີນໄປ ກວດວ່າໄດ້ບັນທຶກຄ່າຊ່າງແລ້ວບໍ.</li>
+      </ol>
+    </div>
+
+    <div class="card"><h2><span class="n">3</span>ອ່ານປ້າຍ ແລະ ສີ</h2>
+      <ul>
+        <li><span class="dot live" style="display:inline-block"></span> <b>ຂໍ້ມູນສົດ</b>: ດຶງຈາກ Google Sheet ສຳເລັດ. <span class="dot sample" style="display:inline-block"></span> <b>ຂໍ້ມູນຕົວຢ່າງ</b>: ເຊື່ອມຕໍ່ບໍ່ໄດ້ ຕົວເລກອາດບໍ່ແມ່ນລ່າສຸດ.</li>
+        <li><b>✔ ຍອດກົງກັບຊີດ</b>: ຍອດໃນແອັບ ກົງກັບຍອດທີ່ຊີດຄິດໄລ່ເອງ.</li>
+        <li>ສີ <span style="color:var(--mat);font-weight:700">ຟ້າ</span> = ຄ່າວັດສະດຸ, ສີ <span style="color:var(--lab);font-weight:700">ສົ້ມ</span> = ຄ່າແຮງງານ / ຄ່າຊ່າງ.</li>
+        <li><b>LAK</b> ແລະ <b>THB</b> ແຍກກັນສະເໝີ: ເງິນບາດ ບໍ່ລວມໃນຍອດກີບ.</li>
+      </ul>
+    </div>
+
+    <div class="card"><h2><span class="n">4</span>ຊອກຫາ ແລະ ກວດບິນ</h2>
+      <ul>
+        <li><b>ຕົວກອງ:</b> ເລືອກຊ່ວງວັນທີ, ໝວດໝູ່, ສະກຸນເງິນ ຫຼື ພິມຄົ້ນຫາ (ຊື່ສິນຄ້າ, ຮ້ານ, ເລກບິນ). ບັດ, ກຣາຟ ແລະ ຕາຕະລາງ ປ່ຽນຕາມທັນທີ.</li>
+        <li><b>ຕາຕະລາງ 3 ແທັບ:</b> ສະຫຼຸບລາຍວັນ / ຕາມໝວດໝູ່ / ລາຍການບິນທັງໝົດ. ກົດຫົວຖັນເພື່ອລຽງ.</li>
+        <li><b>Excel (CSV)</b> ດາວໂຫຼດຕາຕະລາງທີ່ເຫັນຢູ່. <b>ພິມ / PDF</b> ສຳລັບປະຊຸມ.</li>
+      </ul>
+    </div>
+
+    <div class="card"><h2><span class="n">5</span>ຂໍ້ມູນມາຈາກໃສ ແລະ ແກ້ໄຂແນວໃດ</h2>
+      <div class="flow"><span>ຮູບບິນ</span><i>→</i><span>Gemini ອ່ານບິນ</span><i>→</i><span>Google Sheet ຂອງໂຄງການ</span><i>→</i><span>ແອັບນີ້</span></div>
+      <ul>
+        <li>ແອັບ <b>ອ່ານຢ່າງດຽວ</b>. ຕົວເລກຜິດ ໃຫ້ແກ້ໃນ Google Sheet ແລ້ວກົດໂຫຼດໃໝ່.</li>
+        <li>ເຈົ້າຂອງໂຄງການ: ໄປທີ່ <b>ຫຼັງບ້ານ</b> (ຮູບເຟືອງ) ເພື່ອເປີດຊີດທີ່ຕ້ອງແກ້, ປ່ຽນຊື່ໂຄງການ, ຕັ້ງງົບ ຫຼື ເພີ່ມໂຄງການ.</li>
+      </ul>
+    </div>
+    <div class="btn-row" style="margin-bottom:10px"><a class="btn pri" href="#">← ກັບໄປໜ້າໂຄງການ</a></div>
+  </section>
+
+  <!-- ========== ADMIN / BACK OFFICE ========== -->
+  <section id="viewAdmin" class="page" hidden>
+    <h1>ຫຼັງບ້ານ / ຕັ້ງຄ່າ</h1>
+    <p class="lead">ທຸກຢ່າງແກ້ໃນ Google Sheet: ແອັບອ່ານຄ່າໃໝ່ທຸກຄັ້ງທີ່ກົດໂຫຼດໃໝ່. ການແກ້ໄຂຕ້ອງມີສິດແກ້ໄຂຊີດໃນບັນຊີ Google ຂອງທ່ານ.</p>
+    <div id="adminBody"></div>
+  </section>
+</main>
+<footer>Sithkhounsap Construction · ຂໍ້ມູນຈາກ Google Sheets · ຕົວເລກຮູບແບບ #,##0</footer>
+
+<script>
+/* =====================================================================
+   CONFIG — ແກ້ໄຂໄດ້ທີ່ນີ້
+   ===================================================================== */
+/* ໂຄງການ — ເພີ່ມໂຄງການໃໝ່ = ເພີ່ມ 1 ບລັອກ { ... } ໃນລາຍການນີ້
+   ແຕ່ລະໂຄງການໃຊ້ Google Sheet ຂອງຕົນເອງ (ແມ່ແບບດຽວກັບໂຄງການ 402)
+   pins (ທາງເລືອກ): ຖ້າໃສ່, ສະເພາະ PIN ເຫຼົ່ານີ້ຈຶ່ງເຫັນໂຄງການ; ຖ້າບໍ່ໃສ່ ທຸກ PIN ເຫັນ */
+const PROJECTS = [
+  {
+    id: '402',
+    code: 'PRJ-402',
+    name: 'ໂຄງການ 402 — ອາຄານ 2 ຊັ້ນ',
+    desc: 'ກໍ່ສ້າງອາຄານ 2 ຊັ້ນ ໜ່ວຍ 402 · ຫຸ້ນສ່ວນ 4 ຄົນ',
+    status: 'active',               // active | done
+    sheetId: '1Yc_KLCMx7cU9yf5EfQIM2NFJv02YvnXI0950mVDF5W0',
+    sample: true,                      // ມີຂໍ້ມູນຕົວຢ່າງສຳຮອງ ເມື່ອເຊື່ອມຕໍ່ບໍ່ໄດ້
+    gids: { items: 1768537404, overview: 1668932365, daily: 620168807 }   // ໃຊ້ເປີດແທັບທີ່ຖືກຕ້ອງໃນປຸ່ມແກ້ໄຂ
+  }
+  // , { id:'xxx', code:'PRJ-xxx', name:'ໂຄງການ ...', desc:'...', status:'active', sheetId:'...' }
+];
+const CONFIG = {
+  // ຕາຕະລາງຕັ້ງຄ່າໂຄງການ (ຊື່, ງົບ, ລິ້ງ Sheet, ສະຖານະ, ປະກາດ) — ແກ້ໃນ Google Sheet ໄດ້ເລີຍ
+  REGISTRY: { sheetId: '1Yc_KLCMx7cU9yf5EfQIM2NFJv02YvnXI0950mVDF5W0', sheet: 'ຕັ້ງຄ່າແອັບ', gid: 777000 },
+  TEMPLATE_SHEET_ID: '1Yc_KLCMx7cU9yf5EfQIM2NFJv02YvnXI0950mVDF5W0',   // ແມ່ແບບສຳລັບໂຄງການໃໝ່
+  // PIN ທີ່ເຫັນປຸ່ມ “ຫຼັງບ້ານ” (ເຈົ້າຂອງ). ຫຸ້ນສ່ວນທີ່ບໍ່ຢູ່ໃນລາຍການນີ້ ຈະບໍ່ເຫັນ
+  ADMIN_PIN_HASHES: [
+    '1d813aa3a6c496be75fe7e88da35cbce437cd0fc289a10f5c45ed25937006d30'
+  ],
+  SHEET_ITEMS:    'ລາຍການຍ່ອຍທັງໝົດ',
+  SHEET_OVERVIEW: 'ພາບລວມ & ໝວດໝູ່',
+  SHEET_DAILY:    'Dashboard ລາຍວັນ & ຄ່າແຮງງານ',
+  LABOR_CATEGORY: 'ຄ່າແຮງງານ / ຄ່າຊ່າງ',
+  // SHA-256 ຂອງລະຫັດ PIN (ໃສ່ໄດ້ຫຼາຍລະຫັດ — ຕົວຢ່າງ 1 ລະຫັດຕໍ່ຫຸ້ນສ່ວນ 1 ຄົນ)
+  // ຄ່າເລີ່ມຕົ້ນ = PIN "112026". ເບິ່ງວິທີສ້າງ hash ໃນ README.
+  PIN_HASHES: [
+    '1d813aa3a6c496be75fe7e88da35cbce437cd0fc289a10f5c45ed25937006d30'
+  ],
+  REMEMBER_DAYS: 30,      // ຈື່ການເຂົ້າສູ່ລະບົບໃນເຄື່ອງນີ້ (ວັນ)
+  FETCH_TIMEOUT_MS: 15000
+};
+
+/* ລຳດັບ 11 ໝວດໝູ່ມາດຕະຖານ (ໃຊ້ເມື່ອອ່ານຊີດພາບລວມບໍ່ໄດ້) */
+const DEFAULT_CATEGORIES = [
+  'ເຫຼັກເສັ້ນ & ໂຄງສ້າງ','ຫີນ-ຊາຍ-ດິນຈີ່-ປູນ','ໄມ້ແບບ & ວັດສະດຸມຸງ','ຄ່າຂົນສົ່ງ & ບໍລິການ',
+  'ອຸປະກອນຍຶດຕິດ (ຕະປູ/ລວດ)','ລະບົບທໍ່ & ໄຟຟ້າ','ອຸປະກອນພາກສະໜາມ','ເຄື່ອງມື & ໃບຕັດ',
+  'ສຸຂະພັນ & ອຸປະກອນນ້ຳ','ຄ່າເຊົ່າເຄື່ອງຈັກ & ແຮງງານ','ຄ່າແຮງງານ / ຄ່າຊ່າງ'
+];
+
+/* =====================================================================
+   SAMPLE DATA (fallback) — ສຳເນົາຈາກຊີດ ວັນທີ 04/12/2026
+   [billId,date,billNo,vendor,buyer,pcode,name,detail,cat,qty,unit,price,amount,cur,file,note]
+   ===================================================================== */
+const V1='ຮ້ານ ສິດຄົບຊັບ ຂາຍເຄື່ອງກໍ່ສ້າງ', V2='ຮ້ານ ໂຊກໄຊພອນ (95907893)';
+const C={st:'ເຫຼັກເສັ້ນ & ໂຄງສ້າງ',ag:'ຫີນ-ຊາຍ-ດິນຈີ່-ປູນ',fw:'ໄມ້ແບບ & ວັດສະດຸມຸງ',tr:'ຄ່າຂົນສົ່ງ & ບໍລິການ',fx:'ອຸປະກອນຍຶດຕິດ (ຕະປູ/ລວດ)',el:'ລະບົບທໍ່ & ໄຟຟ້າ',fd:'ອຸປະກອນພາກສະໜາມ',tl:'ເຄື່ອງມື & ໃບຕັດ',sn:'ສຸຂະພັນ & ອຸປະກອນນ້ຳ',mc:'ຄ່າເຊົ່າເຄື່ອງຈັກ & ແຮງງານ'};
+const SAMPLE_ITEMS = [
+ ['B01','2026-11-14','1',V1,'ກວ. 402 1232','P01','ຕະປູ 5','ຕະປູຕອກໄມ້ ເບີ 5',C.fx,3,'ແກັດ',125000,375000,'LAK','09.23.20.jpeg (+ຮູບຊ້ຳ)','ບິນເລກທີ 0001'],
+ ['B01','2026-11-14','1',V1,'ກວ. 402 1232','P02','ຕະປູ 8','ຕະປູຕອກໄມ້ ເບີ 8',C.fx,3,'ແກັດ',125000,375000,'LAK','09.23.20.jpeg (+ຮູບຊ້ຳ)','ບິນເລກທີ 0001'],
+ ['B01','2026-11-14','1',V1,'ກວ. 402 1232','P03','ທໍ່ຢາງ ø20','ທໍ່ຢາງຮ້ອຍສາຍໄຟ ຂະໜາດ ø20',C.el,1,'ກໍ້',1350000,1350000,'LAK','09.23.20.jpeg (+ຮູບຊ້ຳ)','ບິນເລກທີ 0001'],
+ ['B01','2026-11-14','1',V1,'ກວ. 402 1232','P04','ໃບຕັດໄຟເບີ','ໃບຕັດເຫຼັກຂະໜາດໃຫຍ່ (ໄຟເບີ)',C.tl,10,'ໃບ',45000,450000,'LAK','09.23.20.jpeg (+ຮູບຊ້ຳ)','ບິນເລກທີ 0001'],
+ ['B01','2026-11-14','1',V1,'ກວ. 402 1232','P05','ສາຍໄຟ 2x4','ສາຍໄຟຟ້າ ຂະໜາດ 2x4',C.el,1,'ກໍ້',1600000,1600000,'LAK','09.23.20.jpeg (+ຮູບຊ້ຳ)','ບິນເລກທີ 0001'],
+ ['B01','2026-11-14','1',V1,'ກວ. 402 1232','P06','ລວດດຳ','ລວດມັດເຫຼັກ (ລວດດຳ)',C.fx,50,'ກິໂລ (kg)',27000,1350000,'LAK','09.23.20.jpeg (+ຮູບຊ້ຳ)','ບິນເລກທີ 0001'],
+ ['B01','2026-11-14','1',V1,'ກວ. 402 1232','P07','ໃບຕັດນ້ອຍ','ໃບຕັດເຫຼັກຂະໜາດນ້ອຍ',C.tl,50,'ໃບ',4000,200000,'LAK','09.23.20.jpeg (+ຮູບຊ້ຳ)','ບິນເລກທີ 0001'],
+ ['B02','2026-11-16','1',V1,'ທ່ານ ອ້າຍແກ້ວ + ສົດ','P08','ເຫຼັກເສັ້ນ ø14','ເຫຼັກເສັ້ນກໍ່ສ້າງ ຂະໜາດ ø14',C.st,9,'ໂຕນ',13650000,122850000,'LAK','09.07.23.jpeg','ບິນເລກທີ 001'],
+ ['B02','2026-11-16','1',V1,'ທ່ານ ອ້າຍແກ້ວ + ສົດ','P06','ລວດດຳ','ລວດມັດເຫຼັກ (ລວດດຳ)',C.fx,50,'ກິໂລ (kg)',27000,1350000,'LAK','09.07.23.jpeg','ບິນເລກທີ 001'],
+ ['B02','2026-11-16','1',V1,'ທ່ານ ອ້າຍແກ້ວ + ສົດ','P09','ຊາຍ 10 m³','ຊາຍກໍ່ສ້າງ (1 ລົດ = 10 ແມັດກ້ອນ)',C.ag,1,'ລົດ',3500000,3500000,'LAK','09.07.23.jpeg','ບິນເລກທີ 001'],
+ ['B02','2026-11-16','1',V1,'ທ່ານ ອ້າຍແກ້ວ + ສົດ','P10','ຫີນ 10 m³','ຫີນກໍ່ສ້າງ (1 ລົດ = 10 ແມັດກ້ອນ)',C.ag,1,'ລົດ',5800000,5800000,'LAK','09.07.23.jpeg','ບິນເລກທີ 001'],
+ ['B02','2026-11-16','1',V1,'ທ່ານ ອ້າຍແກ້ວ + ສົດ','P11','ຄ່າຂົນສົ່ງເຫຼັກ','ຄ່າບໍລິການຂົນສົ່ງເຫຼັກ / ວັດສະດຸ',C.tr,2,'ຖ້ຽວ',3500000,7000000,'LAK','09.07.23.jpeg','ບິນເລກທີ 001'],
+ ['B03','2026-11-21','2',V1,'ທ່ານ ອ້າຍແກ້ວ + ສົດ','P12','ໄມ້ແປ້ນ ໜ້າ 20','ໄມ້ແປ້ນສຳລັບເຮັດແບບ ໜ້າ 20',C.fw,31,'ແຜ່ນ',95000,2945000,'LAK','09.10.04.jpeg','ບິນເລກທີ 002'],
+ ['B03','2026-11-21','2',V1,'ທ່ານ ອ້າຍແກ້ວ + ສົດ','P13','ໄມ້ອັດ 2m','ໄມ້ອັດເຮັດແບບ ຂະໜາດ 2 ແມັດ',C.fw,10,'ຊຸດ',80000,800000,'LAK','09.10.04.jpeg','ບິນເລກທີ 002'],
+ ['B04','2026-11-21','002 (ຊຸດ 2)',V1,'ອາຄານ 2 ຊັ້ນ 402','P14','ພຸຍໃສ່ນ້ຳ','ຖັງ/ພຸຍໃສ່ນ້ຳໃຊ້ໃນໜ້າງານ',C.fd,3,'ໜ່ວຍ',350000,1050000,'LAK','09.23.32.jpeg','ບິນເລກທີ 002 (ຊຸດ 2)'],
+ ['B04','2026-11-21','002 (ຊຸດ 2)',V1,'ອາຄານ 2 ຊັ້ນ 402','P15','ປູນເຊື່ອມ','ປູນເຊື່ອມ / ປູນກາວ',C.ag,2,'ຖົງ',85000,170000,'LAK','09.23.32.jpeg','ບິນເລກທີ 002 (ຊຸດ 2)'],
+ ['B04','2026-11-21','002 (ຊຸດ 2)',V1,'ອາຄານ 2 ຊັ້ນ 402','P16','ສັງກະສີເກົ່າ','ແຜ່ນສັງກະສີເກົ່າ (ກັ້ນຮົ້ວ/ມຸງ)',C.fw,45,'ແຜ່ນ',18000,810000,'LAK','09.23.32.jpeg','ບິນເລກທີ 002 (ຊຸດ 2)'],
+ ['B04','2026-11-21','002 (ຊຸດ 2)',V1,'ອາຄານ 2 ຊັ້ນ 402','P17','ເບົ້າກັນແລ້ງ','ເບົ້າກັນແລ້ງ / ປອກ',C.fd,1,'ກໍ້',1250000,1250000,'LAK','09.23.32.jpeg','ບິນເລກທີ 002 (ຊຸດ 2)'],
+ ['B04','2026-11-21','002 (ຊຸດ 2)',V1,'ອາຄານ 2 ຊັ້ນ 402','P18','ຕະປູຕອກສັງກະສີ','ຕະປູສຳລັບຕອກສັງກະສີ',C.fx,2,'ກິໂລ (kg)',50000,100000,'LAK','09.23.32.jpeg','ບິນເລກທີ 002 (ຊຸດ 2)'],
+ ['B05','2026-11-23','-',V1,'ບໍ່ລະບຸ','P19','ລົດຈົກ ບັບດິນ','ຄ່າຈ້າງລົດຈົກປັບໜ້າດິນ',C.mc,1,'ລາຍການ',11400,11400,'THB','09.23.56.jpeg','ບິນ 23/11 (ສະກຸນເງິນບາດ THB)'],
+ ['B06','2026-11-24','3',V1,'ທ່ານ ແກ້ວ + ສົດ','P20','ດິນຈີ່ 6 ຮູ','ດິນຈີ່ກໍ່ສ້າງ ຊະນິດ 6 ຮູ',C.ag,7224,'ກ້ອນ',1750,12642000,'LAK','09.10.21.jpeg','ບິນເລກທີ 003'],
+ ['B06','2026-11-24','3',V1,'ທ່ານ ແກ້ວ + ສົດ','P21','ໄມ້ປູນ / ໄມ້ແບບ','ໄມ້ແບບ / ໄມ້ຄ້ຳຍັນ',C.fw,2,'ຊຸດ',7800000,15600000,'LAK','09.10.21.jpeg','ບິນເລກທີ 003'],
+ ['B06','2026-11-24','3',V1,'ທ່ານ ແກ້ວ + ສົດ','P22','ເຫຼັກ ø6 (2kg)','ເຫຼັກເສັ້ນກົມ ຂະໜາດ ø6 (2kg)',C.st,450,'ເສັ້ນ',28000,12600000,'LAK','09.10.21.jpeg','ບິນເລກທີ 003'],
+ ['B06','2026-11-24','3',V1,'ທ່ານ ແກ້ວ + ສົດ','P23','ປູນຂຽວ','ປູນຊີມັງຂຽວ',C.ag,9,'ໂຕນ',1900000,17100000,'LAK','09.10.21.jpeg','ບິນເລກທີ 003'],
+ ['B06','2026-11-24','3',V1,'ທ່ານ ແກ້ວ + ສົດ','P24','ປູນແດງ','ປູນຊີມັງແດງ',C.ag,1,'ໂຕນ',2000000,2000000,'LAK','09.10.21.jpeg','ບິນເລກທີ 003'],
+ ['B06','2026-11-24','3',V1,'ທ່ານ ແກ້ວ + ສົດ','P11','ຄ່າຂົນສົ່ງເຫຼັກ','ຄ່າບໍລິການຂົນສົ່ງເຫຼັກ / ວັດສະດຸ',C.tr,2,'ຖ້ຽວ',3500000,7000000,'LAK','09.10.21.jpeg','ບິນເລກທີ 003 (ຄ່າສົ່ງເຄື່ອງ/ສົ່ງເຫຼັກ)'],
+ ['B07','2026-11-24','003 (ຊຸດ 2)',V1,'ບໍ່ລະບຸ','P25','ຕະປູ 6','ຕະປູຕອກໄມ້ ເບີ 6',C.fx,3,'ແກັດ',125000,375000,'LAK','09.23.46.jpeg','ບິນເລກທີ 003 (ຊຸດ 2)'],
+ ['B07','2026-11-24','003 (ຊຸດ 2)',V1,'ບໍ່ລະບຸ','P26','ດອກສະຫວ່ານເຈາະປູນ','ດອກສະຫວ່ານສຳລັບເຈາະປູນ',C.tl,6,'ດອກ',40000,240000,'LAK','09.23.46.jpeg','ບິນເລກທີ 003 (ຊຸດ 2)'],
+ ['B08','2026-11-24','4',V1,'ທ່ານ ແກ້ວ + ສົດ','P20','ດິນຈີ່ 6 ຮູ','ດິນຈີ່ກໍ່ສ້າງ ຊະນິດ 6 ຮູ',C.ag,7224,'ກ້ອນ',1750,12642000,'LAK','09.10.41.jpeg','ບິນເລກທີ 004 (ກວດສອບຊ້ຳກັບບິນ 003)'],
+ ['B08','2026-11-24','4',V1,'ທ່ານ ແກ້ວ + ສົດ','P06','ລວດດຳ','ລວດມັດເຫຼັກ (ລວດດຳ)',C.fx,50,'ກິໂລ (kg)',27000,1350000,'LAK','09.10.41.jpeg','ບິນເລກທີ 004'],
+ ['B09','2026-11-28','-',V2,'97013449','P27','ຫົວສ້ວມ','ຊຸດຫົວສ້ວມ (ສຸຂະພັນ)',C.sn,2,'ຊຸດ',220000,440000,'LAK','09.20.45.jpeg','ບິນຮ້ານ ໂຊກໄຊພອນ (ລາຄາເຕັມ)'],
+ ['B09','2026-11-28','-',V2,'97013449','P28','ທໍ່','ທໍ່ນ້ຳປະປາ / ທໍ່ລະບາຍນ້ຳ',C.el,7,'ເສັ້ນ',250000,1750000,'LAK','09.20.45.jpeg','ບິນຮ້ານ ໂຊກໄຊພອນ (ລາຄາເຕັມ)'],
+ ['B09','2026-11-28','-',V2,'97013449','P29','ຝາ (ຝາຖັງສ້ວມ / ຝາປິດ)','ຝາປິດຖັງສ້ວມ / ຝາປິດທໍ່',C.sn,1,'ອັນ',200000,200000,'LAK','09.20.45.jpeg','ບິນຮ້ານ ໂຊກໄຊພອນ (ລາຄາເຕັມ)']
+];
+const SAMPLE_CAT_NOTES = {
+  'ເຫຼັກເສັ້ນ & ໂຄງສ້າງ':'ເຫຼັກ ø14 (9 ໂຕນ), ເຫຼັກ ø6 (450 ເສັ້ນ)',
+  'ຫີນ-ຊາຍ-ດິນຈີ່-ປູນ':'ດິນຈີ່ 6 ຮູ (14,448 ກ້ອນ), ປູນຂຽວ/ແດງ (10 ໂຕນ), ຫີນ/ຊາຍ',
+  'ໄມ້ແບບ & ວັດສະດຸມຸງ':'ໄມ້ປູນ/ໄມ້ແບບ, ໄມ້ແປ້ນ ໜ້າ 20, ສັງກະສີເກົ່າ, ໄມ້ອັດ',
+  'ຄ່າຂົນສົ່ງ & ບໍລິການ':'ຄ່າຂົນສົ່ງເຫຼັກ ແລະ ວັດສະດຸ (4 ຖ້ຽວ)',
+  'ອຸປະກອນຍຶດຕິດ (ຕະປູ/ລວດ)':'ລວດດຳ (150 kg), ຕະປູ 5/6/8, ຕະປູຕອກສັງກະສີ',
+  'ລະບົບທໍ່ & ໄຟຟ້າ':'ສາຍໄຟ 2x4, ທໍ່ຢາງ ø20, ທໍ່ນ້ຳປະປາ',
+  'ອຸປະກອນພາກສະໜາມ':'ເບົ້າກັນແລ້ງ, ພຸຍໃສ່ນ້ຳ',
+  'ເຄື່ອງມື & ໃບຕັດ':'ໃບຕັດໄຟເບີ, ໃບຕັດນ້ອຍ, ດອກສະຫວ່ານເຈາະປູນ',
+  'ສຸຂະພັນ & ອຸປະກອນນ້ຳ':'ຫົວສ້ວມ, ຝາປິດຖັງສ້ວມ / ຝາປິດທໍ່',
+  'ຄ່າເຊົ່າເຄື່ອງຈັກ & ແຮງງານ':'ຄ່າລົດຈົກ ບັບດິນ (1 ໃບບິນ: 11,400 THB)',
+  'ຄ່າແຮງງານ / ຄ່າຊ່າງ':'ຄ່າແຮງງານຊ່າງ, ຄ່າແຮງງານລາຍວັນ / ເໝົາ (ພ້ອມຮອງຮັບບິນໃໝ່)'
+};
+const SAMPLE_NOTES = [
+  '1. ສິນຄ້າທີ່ມີການຊື້ຊ້ຳຫຼາຍບິນ: ລວດດຳ (3 ບິນ = 150 kg), ດິນຈີ່ 6 ຮູ (2 ບິນ = 14,448 ກ້ອນ), ຄ່າຂົນສົ່ງເຫຼັກ (2 ບິນ = 4 ຖ້ຽວ)',
+  '2. ກວດສອບລາຍການດິນຈີ່ 6 ຮູ ວັນທີ 24/11/26: ປະກົດໃນທັງບິນເລກທີ 003 ແລະ 004 ຈຳນວນເທົ່າກັນ (7,224 ກ້ອນ @ 1,750 = 12,642,000 ກີບ) ຄວນກວດໜ້າງານວ່າສົ່ງ 2 ຮອບ ຫຼື ລົງບິນຊ້ຳ',
+  '3. ຕັດຮູບຊ້ຳອັດຕະໂນມັດ: ບິນເລກທີ 0001 ວັນທີ 14/11/26 (ຍອດ 5,700,000 ກີບ) ຖືກສົ່ງຊ້ຳ 2 ຄັ້ງ ລະບົບນັບລວມໃຫ້ພຽງ 1 ໃບ',
+  '4. ສະກຸນເງິນຕ່າງກັນ 1 ລາຍການ: ຄ່າລົດຈົກບັບດິນ ວັນທີ 23/11/26 ຈຳນວນ 11,400 ລະບຸເປັນເງິນບາດ (THB) ຈຶ່ງແຍກຍອດລວມອອກຈາກເງິນກີບ (LAK)'
+];
+
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const fmt = n => (n == null || isNaN(n)) ? '–' : Math.round(n).toLocaleString('en-US');
+const fmtQty = n => (n == null || isNaN(n)) ? '–' : Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+const fmtDate = iso => { if(!iso) return '–'; const [y,m,d] = iso.split('-'); return `${d}/${m}/${y}`; };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+function toNum(v){
+  if (typeof v === 'number') return v;
+  if (v == null) return NaN;
+  const s = String(v).replace(/[,\s₭]/g,'');
+  return s === '' || s === '-' ? NaN : Number(s);
+}
+
+/* =====================================================================
+   PIN GATE (ກັນຄົນນອກເບິ່ງແບບງ່າຍ — ບໍ່ແມ່ນລະບົບຄວາມປອດໄພລະດັບສູງ)
+   ===================================================================== */
+const AUTH_KEY = 'skp2026_auth';
+async function sha256(text){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,'0')).join('');
+}
+let AUTH_HASH = null;
+function isAuthed(){
+  const a = store.get(AUTH_KEY);
+  if (a && a.exp > Date.now() && CONFIG.PIN_HASHES.includes(a.h)){ AUTH_HASH = a.h; return true; }
+  return false;
+}
+function showGate(){ $('gate').hidden = false; setTimeout(() => $('pin').focus(), 50); }
+$('gateForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pin = $('pin').value.trim();
+  if (!window.crypto || !crypto.subtle){ $('gateErr').textContent = 'ກະລຸນາເປີດຜ່ານ https://'; return; }
+  const h = await sha256(pin);
+  if (CONFIG.PIN_HASHES.includes(h)){
+    store.set(AUTH_KEY, { h, exp: Date.now() + CONFIG.REMEMBER_DAYS*864e5 }); AUTH_HASH = h;
+    $('gate').hidden = true; $('pin').value = ''; $('gateErr').textContent = '';
+    boot();
+  } else {
+    $('gateErr').textContent = 'ລະຫັດບໍ່ຖືກຕ້ອງ, ກະລຸນາລອງໃໝ່';
+    $('pin').select();
+  }
+});
+$('btnLock').addEventListener('click', () => { store.del(AUTH_KEY); location.hash = ''; location.reload(); });
+
+/* =====================================================================
+   DATA LOADING — Google Visualization API
+   ===================================================================== */
+function gvizUrl(sheetId, sheet, headers){
+  return `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json`
+    + `&headers=${headers}&sheet=${encodeURIComponent(sheet)}&_=${Date.now()}`;
+}
+async function fetchGviz(sheetId, sheet, headers){
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), CONFIG.FETCH_TIMEOUT_MS);
+  try {
+    const r = await fetch(gvizUrl(sheetId, sheet, headers), { signal: ctrl.signal, cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const txt = await r.text();
+    const j = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+    if (j.status === 'error') throw new Error((j.errors && j.errors[0] && j.errors[0].detailed_message) || 'gviz error');
+    return j.table;
+  } finally { clearTimeout(t); }
+}
+function gDate(cell){
+  if (!cell || cell.v == null) return null;
+  const m = /^Date\((\d+),(\d+),(\d+)/.exec(cell.v);
+  if (m) return `${m[1]}-${String(+m[2]+1).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}`;
+  const s = String(cell.f || cell.v);
+  let x = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);
+  if (x) return `${x[1]}-${x[2].padStart(2,'0')}-${x[3].padStart(2,'0')}`;
+  x = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s);
+  if (x) return `${x[3]}-${x[2].padStart(2,'0')}-${x[1].padStart(2,'0')}`;
+  return null;
+}
+const gStr = c => c == null ? '' : (c.f != null ? String(c.f) : (c.v == null ? '' : String(c.v)));
+const gNum = c => c == null ? NaN : (typeof c.v === 'number' ? c.v : toNum(c.f ?? c.v));
+
+function parseItems(table){
+  const labels = table.cols.map(c => (c.label || '').trim());
+  const pos = (label, fallback) => { const i = labels.indexOf(label); return i >= 0 ? i : fallback; };
+  const I = {
+    billId:pos('ລະຫັດບິນ',0), date:pos('ວັນທີ',1), billNo:pos('ເລກທີບິນ',2), vendor:pos('ຮ້ານຄ້າ / ຜູ້ຂາຍ',3),
+    buyer:pos('ຜູ້ຊື້ / ໜ້າງານ',4), pcode:pos('ລະຫັດສິນຄ້າ',5), name:pos('ຊື່ສິນຄ້າ / ຜະລິດຕະພັນ',6),
+    detail:pos('ລາຍລະອຽດເພີ່ມເຕີມ',7), cat:pos('ໝວດໝູ່ວັດສະດຸ',8), qty:pos('ຈຳນວນ',9), unit:pos('ຫົວໜ່ວຍ',10),
+    price:pos('ລາຄາຕໍ່ໜ່ວຍ',11), amount:pos('ຈຳນວນເງິນລວມ',12), cur:pos('ສະກຸນເງິນ',13), file:pos('ໄຟລ໌ຮູບຕົ້ນສະບັບ',14), note:pos('ໝາຍເຫດ',15)
+  };
+  const out = [];
+  for (const row of table.rows){
+    const c = row.c || [];
+    const date = gDate(c[I.date]);
+    const amount = gNum(c[I.amount]);
+    const cur = gStr(c[I.cur]).trim().toUpperCase() || 'LAK';
+    if (!date || !isFinite(amount)) continue;           // ຂ້າມແຖວລວມ / ແຖວວ່າງ
+    const note = gStr(c[I.note]);
+    let billNo = gStr(c[I.billNo]);
+    if (!billNo){ const m = /ບິນເລກທີ\s*([^\s].*)$/.exec(note); billNo = m ? m[1] : '-'; } // gviz ບາງເທື່ອໃຫ້ null ກັບຂໍ້ຄວາມໃນຖັນຕົວເລກ
+    out.push({
+      billId: gStr(c[I.billId]) || '-', date, billNo, vendor: gStr(c[I.vendor]), buyer: gStr(c[I.buyer]),
+      pcode: gStr(c[I.pcode]), name: gStr(c[I.name]), detail: gStr(c[I.detail]), cat: gStr(c[I.cat]).trim() || 'ບໍ່ລະບຸໝວດໝູ່',
+      qty: gNum(c[I.qty]), unit: gStr(c[I.unit]), price: gNum(c[I.price]), amount, cur: cur === 'THB' ? 'THB' : 'LAK',
+      file: gStr(c[I.file]), note
+    });
+  }
+  return out;
+}
+function parseOverview(table){
+  const cats = [], notes = [], catNotes = {};
+  for (const row of table.rows){
+    const c = row.c || [];
+    const a = gStr(c[0]).trim(), b = gStr(c[1]).trim();
+    if (/^\d{1,2}$/.test(a) && b){ cats.push(b); catNotes[b] = gStr(c[6]); }
+    else if (/^\d+\.\s/.test(a)) notes.push(a);
+  }
+  return { cats, notes, catNotes };
+}
+function parseDailyTotal(table){
+  // ລວມຖັນ "ລວມລາຍຈ່າຍປະຈຳວັນ (LAK)" ຈາກແຖວທີ່ເປັນວັນທີ (ໃຊ້ກວດສອບຄວາມຖືກຕ້ອງ)
+  let sum = 0, n = 0;
+  for (const row of table.rows){
+    const c = row.c || [];
+    if (gDate(c[1])){ const v = gNum(c[5]); if (isFinite(v)) sum += v; n++; }
+  }
+  return n ? sum : null;
+}
+function sampleItems(){
+  return SAMPLE_ITEMS.map(r => ({billId:r[0],date:r[1],billNo:r[2],vendor:r[3],buyer:r[4],pcode:r[5],name:r[6],detail:r[7],cat:r[8],qty:r[9],unit:r[10],price:r[11],amount:r[12],cur:r[13],file:r[14],note:r[15]}));
+}
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+const S = {
+  items: [], cats: DEFAULT_CATEGORIES.slice(), catNotes: {...SAMPLE_CAT_NOTES}, notes: [],
+  source: 'loading', loadedAt: null, dailyCheck: null,
+  tab: 'daily', sort: { daily:{k:'date',d:1}, cat:{k:'lak',d:-1}, items:{k:'date',d:1} },
+  view: { daily:[], cat:[], items:[] }
+};
+let charts = { daily:null, cat:null };
+
+/* ---------- ໂຫຼດຂໍ້ມູນຕໍ່ໂຄງການ (ເກັບໄວ້ໃນໜ່ວຍຄວາມຈຳ) ---------- */
+const PD = {};
+let PROJ_LIST = PROJECTS.map(p => ({ show: true, statusText: 'ກຳລັງດຳເນີນການ', ...p }));
+let REG = { source: 'code', error: '', loadedAt: null };
+const isAdmin = () => CONFIG.ADMIN_PIN_HASHES.includes(AUTH_HASH);
+const canSee = p => !p.pins || p.pins.includes(AUTH_HASH);
+const visibleProjects = () => PROJ_LIST.filter(p => p.show !== false && canSee(p));
+const sheetIdFrom = v => { v = String(v || '').trim(); const m = /\/d\/([\w-]{20,})/.exec(v); return m ? m[1] : (/^[\w-]{20,}$/.test(v) ? v : ''); };
+const sheetUrl = (id, gid) => `https://docs.google.com/spreadsheets/d/${id}/edit${gid != null ? '#gid=' + gid : ''}`;
+async function loadRegistry(){
+  try {
+    const t = await fetchGviz(CONFIG.REGISTRY.sheetId, CONFIG.REGISTRY.sheet, 1);
+    const list = [];
+    for (const row of t.rows){
+      const c = row.c || [];
+      const id = gStr(c[0]).trim(); if (!id) continue;
+      const base = PROJECTS.find(p => p.id === id) || {};
+      const sid = sheetIdFrom(gStr(c[5])) || base.sheetId; if (!sid) continue;
+      const st = gStr(c[4]).trim() || 'ກຳລັງດຳເນີນການ';
+      const budget = gNum(c[6]);
+      list.push({ ...base, id,
+        code: gStr(c[1]).trim() || base.code || id,
+        name: gStr(c[2]).trim() || base.name || id,
+        desc: gStr(c[3]).trim(),
+        status: st === 'ສຳເລັດແລ້ວ' ? 'done' : st === 'ຢຸດຊົ່ວຄາວ' ? 'paused' : 'active', statusText: st,
+        sheetId: sid, gids: sid === base.sheetId ? base.gids : null,
+        budget: isFinite(budget) && budget > 0 ? budget : null,
+        show: gStr(c[7]).trim() !== 'ບໍ່',
+        note: gStr(c[8]).trim() });
+    }
+    if (!list.length) throw new Error('ບໍ່ພົບແຖວໂຄງການໃນແທັບ “' + CONFIG.REGISTRY.sheet + '”');
+    // ຖ້າລິ້ງ Sheet ປ່ຽນ ໃຫ້ໂຫຼດຂໍ້ມູນໃໝ່
+    for (const p of list){ const old = PROJ_LIST.find(x => x.id === p.id); if (old && old.sheetId !== p.sheetId) delete PD[p.id]; }
+    PROJ_LIST = list; REG = { source: 'sheet', error: '', loadedAt: new Date() };
+  } catch (e){
+    console.warn('registry', e);
+    REG = { source: 'code', error: String(e && e.message || e), loadedAt: new Date() };
+  }
+  $('btnAdmin').hidden = !isAdmin();
+}
+async function fetchProject(p, full){
+  const d = { items:[], cats:DEFAULT_CATEGORIES.slice(), catNotes:{}, notes:[], source:'loading', loadedAt:null, dailyCheck:null, full:false, error:'' };
+  try {
+    // ດຶງ 3 ຊີດພ້ອມກັນ ເພື່ອໃຫ້ໄວ
+    const extra = full ? Promise.allSettled([fetchGviz(p.sheetId, CONFIG.SHEET_OVERVIEW, 0), fetchGviz(p.sheetId, CONFIG.SHEET_DAILY, 0)]) : null;
+    if (extra) extra.catch(() => {});
+    const items = parseItems(await fetchGviz(p.sheetId, CONFIG.SHEET_ITEMS, 1));
+    if (!items.length) throw new Error('empty');
+    d.items = items; d.source = 'live';
+    if (full){
+      const [ov, dl] = await extra;
+      if (ov.status === 'fulfilled'){
+        const o = parseOverview(ov.value);
+        if (o.cats.length){ d.cats = o.cats; d.catNotes = o.catNotes; }
+        d.notes = o.notes;
+      }
+      d.dailyCheck = dl.status === 'fulfilled' ? parseDailyTotal(dl.value) : null;
+      d.full = true;
+    }
+  } catch (err){
+    console.warn('Google Sheets load failed:', p.id, err);
+    if (p.sample){ d.items = sampleItems(); d.source = 'sample'; d.catNotes = {...SAMPLE_CAT_NOTES}; d.notes = SAMPLE_NOTES.slice(); d.full = true; }
+    else { d.source = 'error'; d.full = true; d.error = String(err && err.message || err); }
+  }
+  for (const it of d.items) if (!d.cats.includes(it.cat)) d.cats.push(it.cat);
+  if (!d.cats.includes(CONFIG.LABOR_CATEGORY)) d.cats.push(CONFIG.LABOR_CATEGORY);
+  d.loadedAt = new Date();
+  PD[p.id] = d;
+  return d;
+}
+function spin(on){ const btn = $('btnRefresh'); btn.classList.toggle('spin', on); btn.disabled = on; }
+function useProjectData(d){
+  Object.assign(S, { items:d.items, cats:d.cats, catNotes:d.catNotes, notes:d.notes, source:d.source, loadedAt:d.loadedAt, dailyCheck:d.dailyCheck });
+  setupFilters(); render();
+}
+async function loadData(){
+  const p = CUR; if (!p) return;
+  spin(true);
+  $('srcText').textContent = 'ກຳລັງໂຫຼດຂໍ້ມູນ…'; $('srcDot').className = 'dot';
+  const d = await fetchProject(p, true);
+  spin(false);
+  if (CUR === p) useProjectData(d);
+}
+
+/* ---------- ໜ້າລວມໂຄງການ ---------- */
+async function loadHome(force){
+  const ps = visibleProjects();
+  renderHome();
+  const todo = ps.filter(p => force || !PD[p.id]);
+  if (!todo.length) return;
+  spin(true);
+  await Promise.all(todo.map(p => fetchProject(p, false).then(() => { if (!CUR) renderHome(); })));
+  spin(false);
+}
+function renderHome(){
+  const ps = visibleProjects();
+  let tLak = 0, tThb = 0, tBills = 0, ready = 0;
+  const cards = ps.map((p, i) => {
+    const d = PD[p.id];
+    const badge = p.status === 'active' ? `<span class="badge">${esc(p.statusText || 'ກຳລັງດຳເນີນການ')}</span>` : `<span class="badge done">${esc(p.statusText)}</span>`;
+    const head = `<div class="p-top"><div><div class="p-code">${esc(p.code || p.id)}</div><h3>${esc(p.name)}</h3><div class="p-desc">${esc(p.desc || '')}</div></div>${badge}</div>`;
+    let body;
+    if (!d){
+      body = `<div><div class="muted" style="font-size:12px">ລາຍຈ່າຍລວມ</div><div class="p-total skel">000,000,000</div></div>
+        <div class="split skel"></div><div class="p-meta"><div>ໃບບິນ<b class="skel">00</b></div><div>ມື້ເລີ່ມ<b class="skel">00/00</b></div><div>ບິນລ່າສຸດ<b class="skel">00/00</b></div></div>
+        <div class="p-foot"><span>ກຳລັງໂຫຼດ…</span><span class="go">ເປີດ →</span></div>`;
+    } else if (d.source === 'error'){
+      body = `<div class="p-desc" style="color:var(--bad)">⚠ ໂຫຼດຂໍ້ມູນຈາກ Google Sheet ບໍ່ໄດ້ — ກວດສອບການແບ່ງປັນ (ທຸກຄົນທີ່ມີລິ້ງ → ຜູ້ເບິ່ງ)</div>
+        <div class="p-foot"><span>${esc(d.error)}</span><span class="go">ເປີດ →</span></div>`;
+    } else {
+      const A = aggregate(d.items), dates = d.items.map(x => x.date).sort();
+      tLak += A.totalLak; tThb += A.totalThb; tBills += A.bills; ready++;
+      const mp = A.totalLak ? A.matLak / A.totalLak * 100 : 0, lp = A.totalLak ? A.labLak / A.totalLak * 100 : 0;
+      const bu = budgetInfo(p, A.totalLak);
+      body = `${bu ? `<div><div class="meter"><i style="width:${Math.min(100, bu.pct)}%;background:${bu.color}"></i></div><div class="muted" style="font-size:12px;margin-top:3px">ໃຊ້ງົບ <b style="color:${bu.color}">${bu.pct.toFixed(1)}%</b> ຂອງ ${fmt(p.budget)} LAK</div></div>` : ''}<div><div class="muted" style="font-size:12px">ລາຍຈ່າຍລວມ</div>
+          <div class="p-total num">${fmt(A.totalLak)}<small>LAK</small></div>
+          ${A.totalThb ? `<div class="muted num" style="font-size:12.5px">+ ${fmt(A.totalThb)} THB</div>` : ''}</div>
+        <div><div class="split" role="img" aria-label="ວັດສະດຸ ${mp.toFixed(0)}% ແຮງງານ ${lp.toFixed(0)}%"><i style="width:${mp}%;background:var(--mat)"></i><i style="width:${lp}%;background:var(--lab)"></i></div>
+          <div class="legend" style="margin:6px 0 0"><span><span class="swatch" style="background:var(--mat)"></span>ວັດສະດຸ ${mp.toFixed(1)}%</span><span><span class="swatch" style="background:var(--lab)"></span>ແຮງງານ ${lp.toFixed(1)}%</span></div></div>
+        <div class="p-meta"><div>ໃບບິນ<b class="num">${A.bills}</b></div><div>ມື້ເລີ່ມ<b class="num">${fmtDate(dates[0])}</b></div><div>ບິນລ່າສຸດ<b class="num">${fmtDate(dates[dates.length-1])}</b></div></div>
+        <div class="p-foot"><span><span class="dot ${d.source === 'live' ? 'live' : 'sample'}" style="display:inline-block;margin-right:5px"></span>${d.source === 'live' ? 'ຂໍ້ມູນສົດ' : 'ຂໍ້ມູນຕົວຢ່າງ'}</span><span class="go">ເປີດ Dashboard →</span></div>`;
+    }
+    return `<a class="pcard" href="#p-${encodeURIComponent(p.id)}" style="animation-delay:${i*60}ms">${head}${body}</a>`;
+  });
+  cards.push(`<div class="pcard add"><div class="plus">+</div><b>ເພີ່ມໂຄງການໃໝ່</b><span class="muted" style="font-size:12.5px;max-width:260px">ສຳເນົາ Google Sheet ແມ່ແບບ ໃຫ້ Gemini ບັນທຶກບິນລົງຊີດໃໝ່ ແລ້ວເພີ່ມ Sheet ID ໃນລາຍການໂຄງການ</span></div>`);
+  $('plist').innerHTML = cards.join('');
+  const loading = ready < ps.length && ps.some(p => !PD[p.id]);
+  const v = (x, unit) => loading ? `<span class="skel">000,000</span>` : `${x}<small>${unit}</small>`;
+  $('sumStrip').innerHTML = `
+    <div class="kpi"><div class="k-label">ລາຍຈ່າຍລວມທຸກໂຄງການ</div><div class="k-val num">${v(fmt(tLak),'LAK')}</div></div>
+    <div class="kpi"><div class="k-label">ລວມເງິນບາດ</div><div class="k-val num">${v(fmt(tThb),'THB')}</div></div>
+    <div class="kpi"><div class="k-label">ໂຄງການ / ໃບບິນ</div><div class="k-val num">${ps.length}<small>ໂຄງການ</small> · ${loading ? '…' : tBills}<small>ບິນ</small></div></div>`;
+  $('homeSub').textContent = ps.length ? `${ps.length} ໂຄງການ · ເລືອກໂຄງການເພື່ອເບິ່ງລາຍຈ່າຍ ແລະ ຄ່າແຮງງານ` : 'ບໍ່ມີໂຄງການທີ່ PIN ນີ້ເຂົ້າເບິ່ງໄດ້';
+}
+
+/* ---------- ສະຫຼັບໜ້າ (#p-402 = ໂຄງການ, ວ່າງ = ໜ້າລວມ) ---------- */
+let CUR = null;
+const HDR = { title: 'SKS ໂຄງການກໍ່ສ້າງ', sub: 'ຕິດຕາມລາຍຈ່າຍວັດສະດຸ ແລະ ຄ່າແຮງງານ ແຍກຕາມໂຄງການ' };
+function budgetInfo(p, total){
+  if (!p || !p.budget) return null;
+  const pct = total / p.budget * 100;
+  return { pct, color: pct > 100 ? 'var(--bad)' : pct >= 80 ? 'var(--warn)' : 'var(--good)', left: p.budget - total };
+}
+function route(){
+  if (!AUTH_HASH) return;
+  const h = location.hash;
+  const m = /^#p-(.+)$/.exec(h);
+  const p = m ? PROJ_LIST.find(x => x.id === decodeURIComponent(m[1]) && canSee(x)) : null;
+  const view = p ? 'project' : h === '#guide' ? 'guide' : (h === '#admin' && isAdmin()) ? 'admin' : 'home';
+  $('viewHome').hidden = view !== 'home'; $('viewProject').hidden = view !== 'project';
+  $('viewGuide').hidden = view !== 'guide'; $('viewAdmin').hidden = view !== 'admin';
+  if (view === 'guide' || view === 'admin'){
+    CUR = null;
+    $('hdrTitle').textContent = view === 'guide' ? 'ຄູ່ມືການໃຊ້ງານ' : 'ຫຼັງບ້ານ / ຕັ້ງຄ່າ';
+    $('hdrSub').textContent = HDR.title; document.title = $('hdrTitle').textContent + ' — SKS';
+    if (view === 'admin') renderAdmin();
+    window.scrollTo(0, 0); return;
+  }
+  if (p){
+    const changed = CUR !== p; CUR = p;
+    $('hdrTitle').textContent = p.name; $('hdrSub').textContent = p.desc || HDR.sub;
+    $('crumbName').textContent = p.name; document.title = p.name + ' — SKS';
+    if (changed){
+      ['fStart','fEnd','fCat','fCur','fQ'].forEach(id => $(id).value = '');
+      const d = PD[p.id];
+      $('pNote').hidden = !p.note; $('pNoteText').textContent = p.note || '';
+      if (d && d.full) useProjectData(d);
+      else { if (d && d.items.length) useProjectData(d); loadData(); }   // ສະແດງຕົວເລກທີ່ມີກ່ອນ ແລ້ວໂຫຼດລາຍລະອຽດ
+    }
+  } else {
+    CUR = null;
+    $('hdrTitle').textContent = HDR.title; $('hdrSub').textContent = HDR.sub; document.title = HDR.title;
+    loadHome(false); showInstall();
+  }
+  window.scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+$('btnBack').addEventListener('click', () => { location.hash = ''; });
+
+/* ---------- ຕິດຕັ້ງເປັນແອັບ (PWA) ---------- */
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; showInstall(); });
+addEventListener('appinstalled', () => { $('installBox').hidden = true; });
+function showInstall(){
+  const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (standalone || (!installEvt && !ios)) { $('installBox').hidden = true; return; }
+  $('installBox').hidden = false;
+  $('btnInstall').hidden = !installEvt;
+  if (!installEvt) $('installHint').textContent = 'ໃນ Safari ກົດປຸ່ມແບ່ງປັນ (⬆) ແລ້ວເລືອກ “Add to Home Screen / ເພີ່ມໃສ່ໜ້າຈໍຫຼັກ”';
+}
+$('btnInstall').addEventListener('click', async () => {
+  if (!installEvt) return;
+  installEvt.prompt();
+  try { await installEvt.userChoice; } catch(e){}
+  installEvt = null; $('installBox').hidden = true;
+});
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
+  navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW', e));
+}
+
+/* =====================================================================
+   ຈຸດທີ່ຄວນສັງເກດ (ຄິດໄລ່ອັດຕະໂນມັດ)
+   ===================================================================== */
+const ICON = {
+  good:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>',
+  warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4"/><path d="M12 17.5h.01"/></svg>',
+  bad:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><path d="M12 16.5h.01"/></svg>',
+  info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5h.01"/></svg>'
+};
+const LEVEL = { good:'ປົກກະຕິ', warn:'ຄວນກວດ', bad:'ຕ້ອງກວດດ່ວນ', info:'ຂໍ້ມູນ' };
+function computeInsights(A, items){
+  const out = [];
+  const add = (lv, html) => out.push({ lv, html });
+  const bu = budgetInfo(CUR, A.totalLak);
+  if (bu) add(bu.pct > 100 ? 'bad' : bu.pct >= 80 ? 'warn' : 'good', `ໃຊ້ງົບໄປແລ້ວ <b>${bu.pct.toFixed(1)}%</b> (${fmt(A.totalLak)} ຈາກ ${fmt(CUR.budget)} LAK)`);
+  // ບິນທີ່ອາດລົງຊ້ຳ: ສິນຄ້າ, ຈຳນວນ, ຍອດ ແລະ ວັນທີ ດຽວກັນ ແຕ່ຢູ່ຄົນລະບິນ
+  const groups = new Map();
+  for (const it of items){ const k = [it.date, it.name, it.qty, it.amount, it.cur].join('|'); (groups.get(k) || groups.set(k, []).get(k)).push(it); }
+  for (const g of groups.values()){
+    const bills = [...new Set(g.map(x => x.billId))];
+    if (bills.length > 1){ const x = g[0];
+      add('warn', `ອາດລົງບິນຊ້ຳ: <b>${esc(x.name)}</b> ${fmtQty(x.qty)} ${esc(x.unit)} = ${fmt(x.amount)} ${x.cur} ໃນບິນ ${bills.map(esc).join(', ')} ວັນທີ ${fmtDate(x.date)}. ກວດກັບໜ້າງານວ່າສົ່ງແທ້ ${bills.length} ຮອບບໍ.`); }
+  }
+  if (S.dailyCheck != null && Math.round(S.dailyCheck) !== Math.round(A.totalLak))
+    add('bad', `ຍອດໃນແອັບ (${fmt(A.totalLak)}) ບໍ່ກົງກັບຊີດ Dashboard ລາຍວັນ (${fmt(S.dailyCheck)} LAK). ກວດສູດໃນຊີດ.`);
+  const dates = items.map(i => i.date).sort();
+  if (dates.length){
+    const last = dates[dates.length - 1], days = Math.floor((Date.now() - new Date(last + 'T00:00:00')) / 864e5);
+    if (CUR && CUR.status === 'active' && days > 7) add('warn', `ບໍ່ມີບິນໃໝ່ <b>${days} ມື້</b> (ບິນລ່າສຸດ ${fmtDate(last)}). ກວດວ່າບິນໃໝ່ໄດ້ສົ່ງໃຫ້ Gemini ບັນທຶກແລ້ວບໍ.`);
+    else add('info', `ບິນລ່າສຸດ ${fmtDate(last)}${days >= 0 ? ` (${days} ມື້ກ່ອນ)` : ''} · ທັງໝົດ ${A.bills} ໃບບິນ.`);
+  }
+  const big = A.daily.slice().sort((a, b) => b.lak - a.lak)[0];
+  if (big && A.totalLak) add('info', `ມື້ທີ່ຈ່າຍຫຼາຍສຸດ <b>${fmtDate(big.date)}</b>: ${fmt(big.lak)} LAK (${(big.lak / A.totalLak * 100).toFixed(1)}% ຂອງທັງໝົດ, ${big.billCount} ໃບບິນ).`);
+  const top = A.cats.filter(c => c.lak > 0).sort((a, b) => b.lak - a.lak)[0];
+  if (top) add('info', `ໝວດທີ່ໃຊ້ເງິນຫຼາຍສຸດ <b>${esc(top.name)}</b>: ${fmt(top.lak)} LAK (${top.pct.toFixed(1)}%).`);
+  if (!A.labLak) add('warn', 'ຍັງບໍ່ມີບິນ <b>ຄ່າແຮງງານ / ຄ່າຊ່າງ</b>. ຖ້າຈ່າຍຄ່າຊ່າງແລ້ວ ໃຫ້ບັນທຶກລົງຊີດໃນໝວດນີ້.');
+  if (A.totalThb) add('info', `ມີລາຍຈ່າຍເງິນບາດ <b>${fmt(A.totalThb)} THB</b> (${A.nThb} ລາຍການ) ແຍກຕ່າງຫາກ ບໍ່ລວມໃນຍອດກີບ.`);
+  const order = { bad:0, warn:1, good:2, info:3 };
+  return out.sort((a, b) => order[a.lv] - order[b.lv]);
+}
+function renderInsights(A){
+  const list = computeInsights(A, S.items);
+  $('insights').hidden = !list.length;
+  $('insList').innerHTML = list.map((x, i) => `<div class="ins ${x.lv}" style="animation-delay:${i*40}ms">${ICON[x.lv]}<div><span class="lv">${LEVEL[x.lv]}</span>${x.html}</div></div>`).join('');
+}
+
+/* =====================================================================
+   ຫຼັງບ້ານ (ສະເພາະ PIN ເຈົ້າຂອງ)
+   ===================================================================== */
+const ext = (href, label, pri) => `<a class="btn${pri ? ' pri' : ''}" href="${esc(href)}" target="_blank" rel="noopener">${label} ↗</a>`;
+function renderAdmin(){
+  const reg = CONFIG.REGISTRY;
+  const regOk = REG.source === 'sheet';
+  const projCards = PROJ_LIST.map(p => {
+    const d = PD[p.id];
+    let st = '<span class="muted">ຍັງບໍ່ໄດ້ກວດ</span>';
+    if (d){
+      if (d.source === 'live'){ const A = aggregate(d.items);
+        st = `<span class="ok">✔ ເຊື່ອມຕໍ່ໄດ້</span> · ${d.items.length} ລາຍການ · ${A.bills} ບິນ · ${fmt(A.totalLak)} LAK${d.full && d.dailyCheck != null ? (Math.round(d.dailyCheck) === Math.round(A.totalLak) ? ' · <span class="ok">ຍອດກົງກັບຊີດ</span>' : ' · <span class="no">ຍອດບໍ່ກົງກັບຊີດ</span>') : ''}`; }
+      else if (d.source === 'sample') st = '<span class="no">✖ ເຊື່ອມຕໍ່ບໍ່ໄດ້</span> (ກຳລັງໃຊ້ຂໍ້ມູນຕົວຢ່າງ)';
+      else st = `<span class="no">✖ ເຊື່ອມຕໍ່ບໍ່ໄດ້</span> · ${esc(d.error)}`;
+    }
+    const g = p.gids || {};
+    return `<div class="card">
+      <h2>${esc(p.name)} ${p.show === false ? '<span class="badge done">ເຊື່ອງໄວ້</span>' : ''}</h2>
+      <dl class="kv">
+        <dt>ລະຫັດ / ລິ້ງ</dt><dd>${esc(p.code || p.id)} · <code class="k">#p-${esc(p.id)}</code></dd>
+        <dt>ສະຖານະ</dt><dd>${esc(p.statusText || '')}</dd>
+        <dt>ງົບປະມານ</dt><dd>${p.budget ? fmt(p.budget) + ' LAK' : '<span class="muted">ຍັງບໍ່ໄດ້ຕັ້ງ</span>'}</dd>
+        <dt>Google Sheet</dt><dd><code class="k">${esc(p.sheetId)}</code></dd>
+        <dt>ການເຊື່ອມຕໍ່</dt><dd>${st}</dd>
+      </dl>
+      <div class="btn-row">
+        ${ext(sheetUrl(p.sheetId, g.items), 'ແກ້ບິນ / ຕົວເລກ', true)}
+        ${ext(sheetUrl(p.sheetId, g.overview), 'ໝວດໝູ່ & ຂໍ້ສັງເກດ')}
+        ${ext(sheetUrl(p.sheetId, g.daily), 'ສະຫຼຸບລາຍວັນ')}
+        <a class="btn" href="#p-${encodeURIComponent(p.id)}">ເປີດ Dashboard →</a>
+      </div>
+    </div>`;
+  }).join('');
+  $('adminBody').innerHTML = `
+    <div class="card"><h2><span class="n">1</span>ຂໍ້ມູນໄຫຼມາແນວໃດ</h2>
+      <div class="flow"><span>ຮູບບິນ</span><i>→</i><span>Gemini ອ່ານບິນ</span><i>→</i><span>Google Sheet ຂອງໂຄງການ</span><i>→</i><span>ແອັບ SKS ໂຄງການ</span></div>
+      <p>ແອັບ <b>ອ່ານຢ່າງດຽວ</b>: ຕົວເລກ ແລະ ຂໍ້ຄວາມທຸກຢ່າງ ແກ້ໃນ Google Sheet. ແກ້ແລ້ວ ກົດປຸ່ມ <b>ໂຫຼດໃໝ່</b> ໃນແອັບ.</p>
+    </div>
+
+    <div class="card"><h2><span class="n">2</span>ຕັ້ງຄ່າໂຄງການ (ຊື່, ລາຍລະອຽດ, ສະຖານະ, ງົບ, ລິ້ງ Sheet, ປະກາດ)</h2>
+      <p>ແກ້ໃນແທັບ <b>“${esc(reg.sheet)}”</b>: 1 ແຖວ = 1 ໂຄງການ.</p>
+      <dl class="kv">
+        <dt>ສະຖານະ</dt><dd>${regOk ? `<span class="ok">✔ ອ່ານຈາກ Google Sheet ໄດ້</span> · ${PROJ_LIST.length} ໂຄງການ` : `<span class="no">✖ ອ່ານບໍ່ໄດ້</span> · ກຳລັງໃຊ້ຄ່າໃນໂຄດ (${esc(REG.error)})`}</dd>
+        <dt>ຖັນ</dt><dd>ລະຫັດ · ລະຫັດໂຄງການ · ຊື່ໂຄງການ · ລາຍລະອຽດ · ສະຖານະ · Google Sheet · ງົບປະມານ (LAK) · ສະແດງໃນແອັບ · ຂໍ້ຄວາມເຖິງຫຸ້ນສ່ວນ</dd>
+      </dl>
+      <div class="btn-row">${ext(sheetUrl(reg.sheetId, reg.gid), 'ເປີດຕາຕະລາງຕັ້ງຄ່າ', true)}<button class="btn" type="button" id="btnReload">ໂຫຼດຄ່າໃໝ່</button></div>
+    </div>
+
+    <h2 style="font-size:16px;margin:18px 0 8px">ໂຄງການ ແລະ ການເຊື່ອມຕໍ່</h2>
+    ${projCards}
+    <div class="btn-row" style="margin:-2px 0 14px"><button class="btn pri" type="button" id="btnCheckAll">ກວດການເຊື່ອມຕໍ່ທຸກໂຄງການ</button></div>
+
+    <div class="card"><h2><span class="n">3</span>ເພີ່ມໂຄງການໃໝ່</h2>
+      <ol>
+        <li>ກົດ <b>ສຳເນົາແມ່ແບບ</b> → Google ຈະສ້າງຊີດໃໝ່ໃຫ້. ລຶບແຖວບິນເກົ່າໃນແທັບ “${esc(CONFIG.SHEET_ITEMS)}” ອອກ (ເກັບແຖວຫົວຖັນໄວ້) ແລະ ລຶບແທັບ “${esc(reg.sheet)}” ໃນສຳເນົາ.</li>
+        <li>ແບ່ງປັນຊີດໃໝ່: <b>ທຸກຄົນທີ່ມີລິ້ງ → ຜູ້ເບິ່ງ</b>.</li>
+        <li>ໃຫ້ Gemini ບັນທຶກບິນຂອງໂຄງການໃໝ່ລົງຊີດນີ້.</li>
+        <li>ເປີດ <b>ຕາຕະລາງຕັ້ງຄ່າ</b> ແລ້ວເພີ່ມ 1 ແຖວ: ລະຫັດ, ຊື່, ວາງລິ້ງຊີດໃໝ່. ກົດໂຫຼດໃໝ່ໃນແອັບ.</li>
+      </ol>
+      <div class="btn-row">${ext(`https://docs.google.com/spreadsheets/d/${CONFIG.TEMPLATE_SHEET_ID}/copy`, 'ສຳເນົາແມ່ແບບ', true)}${ext(sheetUrl(reg.sheetId, reg.gid), 'ເປີດຕາຕະລາງຕັ້ງຄ່າ')}</div>
+    </div>
+
+    <div class="card"><h2><span class="n">4</span>ກົດຂອງຂໍ້ມູນ (ຢ່າປ່ຽນ ບໍ່ດັ່ງນັ້ນແອັບຈະອ່ານບໍ່ໄດ້)</h2>
+      <ul>
+        <li>ຊື່ແທັບ: <code class="k">${esc(CONFIG.SHEET_ITEMS)}</code>, <code class="k">${esc(CONFIG.SHEET_OVERVIEW)}</code>, <code class="k">${esc(CONFIG.SHEET_DAILY)}</code></li>
+        <li>ຫົວຖັນໃນແທັບລາຍການ: ລະຫັດບິນ, ວັນທີ, ເລກທີບິນ, ຮ້ານຄ້າ / ຜູ້ຂາຍ, ຜູ້ຊື້ / ໜ້າງານ, ລະຫັດສິນຄ້າ, ຊື່ສິນຄ້າ / ຜະລິດຕະພັນ, ລາຍລະອຽດເພີ່ມເຕີມ, ໝວດໝູ່ວັດສະດຸ, ຈຳນວນ, ຫົວໜ່ວຍ, ລາຄາຕໍ່ໜ່ວຍ, ຈຳນວນເງິນລວມ, ສະກຸນເງິນ, ໄຟລ໌ຮູບຕົ້ນສະບັບ, ໝາຍເຫດ</li>
+        <li>ວັນທີ: <b>ປີ-ເດືອນ-ວັນ</b> (2026-11-24). ສະກຸນເງິນ: <b>LAK</b> ຫຼື <b>THB</b>. ຈຳນວນເງິນ: ຕົວເລກເທົ່ານັ້ນ.</li>
+        <li>ຄ່າແຮງງານ ຕ້ອງໃຊ້ໝວດ <code class="k">${esc(CONFIG.LABOR_CATEGORY)}</code> ໃຫ້ຖືກທຸກຕົວອັກສອນ.</li>
+        <li>ແຖວລວມທ້າຍຕາຕະລາງ (ບໍ່ມີວັນທີ) ແອັບຈະຂ້າມໃຫ້ເອງ.</li>
+      </ul>
+    </div>
+
+    <div class="card"><h2><span class="n">5</span>ລະຫັດ PIN</h2>
+      <p>ຕອນນີ້ມີ PIN ${CONFIG.PIN_HASHES.length} ລະຫັດ (ເຈົ້າຂອງ ${CONFIG.ADMIN_PIN_HASHES.length}). PIN ເກັບໃນໂຄດແອັບ ແບບເຂົ້າລະຫັດ: ການປ່ຽນ PIN ຫຼື ເພີ່ມ PIN ໃຫ້ຫຸ້ນສ່ວນແຕ່ລະຄົນ ໃຫ້ແຈ້ງຜູ້ພັດທະນາ.</p>
+      <p class="muted" style="font-size:12.5px">PIN ກັນຄົນທົ່ວໄປບໍ່ໃຫ້ເຫັນຕົວເລກ. ຂໍ້ມູນແທ້ປ້ອງກັນດ້ວຍການແບ່ງປັນຂອງ Google Sheet.</p>
+    </div>`;
+  $('btnReload').onclick = async () => { spin(true); await loadRegistry(); spin(false); renderAdmin(); };
+  $('btnCheckAll').onclick = async () => {
+    const b = $('btnCheckAll'); b.disabled = true; b.textContent = 'ກຳລັງກວດ…';
+    await Promise.all(PROJ_LIST.map(p => fetchProject(p, true)));
+    renderAdmin();
+  };
+}
+
+/* =====================================================================
+   FILTERS
+   ===================================================================== */
+let filtersReady = false;
+function setupFilters(){
+  const sel = $('fCat'), cur = sel.value;
+  sel.innerHTML = '<option value="">ທັງໝົດ (' + S.cats.length + ' ໝວດ)</option>' +
+    S.cats.map((c,i) => `<option value="${esc(c)}">${i+1}. ${esc(c)}</option>`).join('');
+  if (S.cats.includes(cur)) sel.value = cur;
+  const dates = S.items.map(i => i.date).sort();
+  if (dates.length){
+    for (const id of ['fStart','fEnd']){ $(id).min = dates[0]; $(id).max = dates[dates.length-1]; }
+  }
+  if (!filtersReady){
+    ['fStart','fEnd','fCat','fCur'].forEach(id => $(id).addEventListener('change', render));
+    let t; $('fQ').addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 150); });
+    $('fReset').addEventListener('click', () => { ['fStart','fEnd','fCat','fCur','fQ'].forEach(id => $(id).value = ''); render(); });
+    filtersReady = true;
+  }
+}
+function filtered(){
+  const s = $('fStart').value, e = $('fEnd').value, cat = $('fCat').value, cur = $('fCur').value;
+  const q = $('fQ').value.trim().toLowerCase();
+  return S.items.filter(it =>
+    (!s || it.date >= s) && (!e || it.date <= e) && (!cat || it.cat === cat) && (!cur || it.cur === cur) &&
+    (!q || [it.name, it.detail, it.vendor, it.billNo, it.billId, it.buyer, it.pcode, it.note].join(' ').toLowerCase().includes(q))
+  );
+}
+
+/* =====================================================================
+   AGGREGATION
+   ===================================================================== */
+const isLabor = it => it.cat === CONFIG.LABOR_CATEGORY;
+function aggregate(items){
+  const lak = items.filter(i => i.cur === 'LAK'), thb = items.filter(i => i.cur === 'THB');
+  const sum = a => a.reduce((s,i) => s + i.amount, 0);
+  const totalLak = sum(lak), labLak = sum(lak.filter(isLabor)), matLak = totalLak - labLak, totalThb = sum(thb);
+  const bills = new Set(items.map(i => i.billId));
+  const lakDays = new Set(lak.filter(i => i.amount).map(i => i.date));
+  // ລາຍວັນ
+  const byDate = new Map();
+  for (const it of items){
+    const d = byDate.get(it.date) || { date: it.date, n:0, mat:0, lab:0, lak:0, thb:0, bills:new Set() };
+    d.n++; d.bills.add(it.billId);
+    if (it.cur === 'LAK'){ d.lak += it.amount; isLabor(it) ? d.lab += it.amount : d.mat += it.amount; }
+    else d.thb += it.amount;
+    byDate.set(it.date, d);
+  }
+  let cum = 0;
+  const daily = [...byDate.values()].sort((a,b) => a.date.localeCompare(b.date))
+    .map(d => (cum += d.lak, { ...d, cum, billCount: d.bills.size }));
+  // ໝວດໝູ່ (ສະແດງທຸກໝວດ, ລວມໝວດທີ່ຍັງເປັນ 0)
+  const cats = S.cats.map((name, idx) => {
+    const a = items.filter(i => i.cat === name);
+    const l = sum(a.filter(i => i.cur === 'LAK')), t = sum(a.filter(i => i.cur === 'THB'));
+    return { no: idx+1, name, n: a.length, lak: l, thb: t, pct: totalLak ? l/totalLak*100 : 0, note: S.catNotes[name] || '' };
+  });
+  return { totalLak, matLak, labLak, totalThb, bills: bills.size, lakDays: lakDays.size, avg: lakDays.size ? totalLak/lakDays.size : 0,
+           nLak: lak.length, nThb: thb.length, nLab: lak.filter(isLabor).length, daily, cats,
+           thbBills: new Set(thb.map(i => i.billId)).size, lakBills: new Set(lak.map(i => i.billId)).size };
+}
+
+/* =====================================================================
+   RENDER
+   ===================================================================== */
+function render(){
+  const items = filtered();
+  const A = aggregate(items);
+  const isFiltered = items.length !== S.items.length;
+
+  // status
+  const t = S.loadedAt ? S.loadedAt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}) : '';
+  $('srcDot').style.background = '';
+  if (S.source === 'live'){ $('srcDot').className = 'dot live'; $('srcText').textContent = `ຂໍ້ມູນສົດຈາກ Google Sheets · ອັບເດດ ${fmtDate(S.loadedAt.toISOString().slice(0,10))} ${t}`; }
+  else if (S.source === 'error'){ $('srcDot').className = 'dot'; $('srcDot').style.background = 'var(--bad)'; $('srcText').textContent = `ໂຫຼດຂໍ້ມູນຈາກ Google Sheet ບໍ່ໄດ້ · ກວດສອບການແບ່ງປັນຊີດ`; }
+  else { $('srcDot').className = 'dot sample'; $('srcText').textContent = `ໃຊ້ຂໍ້ມູນຕົວຢ່າງ (ເຊື່ອມຕໍ່ Google Sheets ບໍ່ໄດ້) · ${t}`; }
+  const chk = $('checkChip');
+  if (S.dailyCheck != null){
+    const all = aggregate(S.items).totalLak, ok = Math.round(all) === Math.round(S.dailyCheck);
+    chk.hidden = false;
+    chk.innerHTML = ok ? `<span style="color:var(--good)">✔</span> ຍອດກົງກັບຊີດ Dashboard ລາຍວັນ`
+                       : `<span style="color:var(--warn)">⚠</span> ຍອດບໍ່ກົງກັບຊີດ Dashboard ລາຍວັນ (${fmt(S.dailyCheck)} LAK)`;
+  } else chk.hidden = true;
+
+  // KPI
+  $('kTotal').innerHTML = `${fmt(A.totalLak)}<small>LAK</small>`;
+  $('kTotalSub').textContent = `${A.lakBills} ໃບບິນ · ${A.nLak} ລາຍການ` + (isFiltered ? ' (ຕາມຕົວກອງ)' : '');
+  const full = aggregate(S.items), bu = budgetInfo(CUR, full.totalLak);
+  $('kBudget').hidden = !bu;
+  if (bu){
+    $('kBudgetBar').style.width = Math.min(100, bu.pct) + '%'; $('kBudgetBar').style.background = bu.color;
+    $('kBudgetText').innerHTML = `ໃຊ້ງົບ <b style="color:${bu.color}">${bu.pct.toFixed(1)}%</b> ຂອງ ${fmt(CUR.budget)} LAK · ${bu.left >= 0 ? 'ເຫຼືອ ' + fmt(bu.left) : 'ເກີນ ' + fmt(-bu.left)} LAK`;
+  }
+  renderInsights(full);
+  $('kMat').innerHTML = `${fmt(A.matLak)}<small>LAK</small>`;
+  $('kMatSub').textContent = A.totalLak ? `${(A.matLak/A.totalLak*100).toFixed(1)}% ຂອງຍອດ LAK` : 'ບໍ່ລວມຄ່າແຮງງານ';
+  $('kLab').innerHTML = `${fmt(A.labLak)}<small>LAK</small>`;
+  $('kLabSub').textContent = A.nLab ? `${A.nLab} ລາຍການ · ${A.totalLak ? (A.labLak/A.totalLak*100).toFixed(1) : 0}%` : 'ຍັງບໍ່ມີບິນຄ່າແຮງງານ';
+  $('kThb').innerHTML = `${fmt(A.totalThb)}<small>THB</small>`;
+  $('kThbSub').textContent = A.nThb ? `${A.thbBills} ໃບບິນ · ${A.nThb} ລາຍການ` : 'ບໍ່ມີລາຍຈ່າຍເງິນບາດ';
+  $('kBills').innerHTML = `${A.bills}<small>ໃບບິນ</small>`;
+  $('kBillsSub').textContent = `ສະເລ່ຍ ${fmt(A.avg)} LAK/ວັນ (${A.lakDays} ວັນທີ່ມີລາຍຈ່າຍ)`;
+
+  $('fCount').textContent = isFiltered ? `ສະແດງ ${items.length} ຈາກ ${S.items.length} ລາຍການ` : `ທັງໝົດ ${S.items.length} ລາຍການ`;
+
+  S.view.daily = A.daily; S.view.cat = A.cats; S.view.items = items;
+  S.A = A;
+  drawCharts(A);
+  renderTable();
+  // notes
+  $('notesPanel').hidden = !S.notes.length;
+  $('notesList').innerHTML = S.notes.map(n => `<li>${esc(n.replace(/^\d+\.\s*/,''))}</li>`).join('');
+}
+
+/* ---------- Charts ---------- */
+function drawCharts(A){
+  if (!window.Chart) return;
+  const text2 = cssVar('--text-2'), grid = cssVar('--grid'), surface = cssVar('--surface');
+  Chart.defaults.font.family = '"Noto Sans Lao", system-ui, sans-serif';
+  Chart.defaults.color = text2;
+  const tickM = v => { const a = Math.abs(v); return a >= 1e6 ? (v/1e6).toLocaleString('en-US',{maximumFractionDigits:1})+'M' : a >= 1e3 ? (v/1e3)+'K' : v; };
+  const tooltip = {
+    backgroundColor: cssVar('--brand') || '#1e293b', titleColor:'#fff', bodyColor:'#fff', padding:10, cornerRadius:8,
+    titleFont:{weight:'600'}, bodyFont:{family:'"Noto Sans Lao", system-ui'},
+  };
+
+  // Daily
+  const d = A.daily;
+  const labels = d.map(x => fmtDate(x.date).slice(0,5));
+  const dailyData = {
+    labels,
+    datasets: [
+      { type:'line', label:'ຍອດສະສົມ', data:d.map(x => x.cum), borderColor:cssVar('--cum'), backgroundColor:cssVar('--cum'),
+        borderWidth:2, pointRadius:4, pointHoverRadius:6, pointBackgroundColor:surface, pointBorderWidth:2, tension:0, order:0 },
+      { type:'bar', label:'ຄ່າວັດສະດຸ', data:d.map(x => x.mat), backgroundColor:cssVar('--mat'), stack:'s', order:1,
+        borderRadius:{topLeft:4,topRight:4}, borderSkipped:'bottom', maxBarThickness:34, borderColor:surface, borderWidth:{top:2} },
+      { type:'bar', label:'ຄ່າແຮງງານ / ຄ່າຊ່າງ', data:d.map(x => x.lab), backgroundColor:cssVar('--lab'), stack:'s', order:1,
+        borderRadius:{topLeft:4,topRight:4}, borderSkipped:'bottom', maxBarThickness:34, borderColor:surface, borderWidth:{top:2} }
+    ]
+  };
+  const dailyOpts = {
+    responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false},
+    plugins:{ legend:{display:false}, tooltip:{...tooltip, callbacks:{
+      title: items => fmtDate(d[items[0].dataIndex].date),
+      label: c => ` ${c.dataset.label}: ${fmt(c.parsed.y)} LAK`,
+      afterBody: items => { const x = d[items[0].dataIndex]; return [` ລວມມື້ນີ້: ${fmt(x.lak)} LAK`].concat(x.thb ? [` ເງິນບາດ: ${fmt(x.thb)} THB`] : []).concat([` ${x.billCount} ໃບບິນ · ${x.n} ລາຍການ`]); }
+    }}},
+    scales:{
+      x:{ stacked:true, grid:{display:false}, ticks:{maxRotation:0, autoSkip:true} },
+      y:{ stacked:false, beginAtZero:true, grid:{color:grid}, border:{display:false}, ticks:{callback:tickM, maxTicksLimit:6} }
+    }
+  };
+  // ແທ່ງວາງຊ້ອນກັນ (stack 's'), ເສັ້ນສະສົມຢູ່ stack ຂອງຕົນເອງ — ແກນ y ດຽວ (ໜ່ວຍດຽວກັນ LAK)
+  dailyOpts.scales.y.stacked = true;
+  dailyData.datasets[0].stack = 'cum';
+  if (charts.daily) charts.daily.destroy();
+  if (!d.length){ charts.daily = null; $('chDaily').getContext('2d').clearRect(0,0,9999,9999); }
+  else charts.daily = new Chart($('chDaily'), { data: dailyData, options: dailyOpts });
+
+  // Category (horizontal bar, LAK, sorted)
+  const cats = A.cats.filter(c => c.lak > 0).sort((a,b) => b.lak - a.lak);
+  $('catBox').style.height = Math.max(160, cats.length * 34 + 40) + 'px';
+  if (charts.cat) charts.cat.destroy();
+  if (!cats.length){ charts.cat = null; return; }
+  charts.cat = new Chart($('chCat'), {
+    type:'bar',
+    data:{ labels: cats.map(c => c.name), datasets:[{ label:'LAK', data: cats.map(c => c.lak), backgroundColor:cssVar('--seq'),
+      borderRadius:{topRight:4,bottomRight:4}, borderSkipped:'left', barThickness:16 }] },
+    options:{
+      indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{...tooltip, callbacks:{
+        label: c => ` ${fmt(c.parsed.x)} LAK (${cats[c.dataIndex].pct.toFixed(1)}%)`,
+        afterLabel: c => ` ${cats[c.dataIndex].n} ລາຍການ`
+      }}},
+      scales:{
+        x:{ beginAtZero:true, grid:{color:grid}, border:{display:false}, ticks:{callback:tickM, maxTicksLimit:5} },
+        y:{ grid:{display:false}, ticks:{ autoSkip:false, font:{size:12},
+            callback(v){ const l = this.getLabelForValue(v); const p = cats[v].pct.toFixed(1)+'%'; return (l.length > 22 ? l.slice(0,21)+'…' : l) + '  ' + p; } } }
+      }
+    }
+  });
+}
+
+/* ---------- Tables ---------- */
+const cur = c => `<span class="cur ${c === 'THB' ? 'thb' : ''}">${c}</span>`;
+const TABLES = {
+  daily: {
+    info: rows => `${rows.length} ວັນ`,
+    cols: [
+      { k:'date', l:'ວັນທີ', f:r => fmtDate(r.date) },
+      { k:'n', l:'ຈຳນວນລາຍການ', r:1, f:r => r.n },
+      { k:'billCount', l:'ໃບບິນ', r:1, f:r => r.billCount },
+      { k:'mat', l:'ຄ່າວັດສະດຸ & ອື່ນໆ (LAK)', r:1, f:r => r.mat ? fmt(r.mat) : '-' },
+      { k:'lab', l:'ຄ່າແຮງງານ / ຄ່າຊ່າງ (LAK)', r:1, f:r => r.lab ? fmt(r.lab) : '-' },
+      { k:'lak', l:'ລວມປະຈຳວັນ (LAK)', r:1, f:r => r.lak ? `<b>${fmt(r.lak)}</b>` : '-' },
+      { k:'cum', l:'ຍອດສະສົມ (LAK)', r:1, f:r => fmt(r.cum) },
+      { k:'thb', l:'ລວມ (THB)', r:1, f:r => r.thb ? fmt(r.thb) + cur('THB') : '-' }
+    ],
+    foot: rows => ['ລວມທັງໝົດ', rows.reduce((s,r)=>s+r.n,0), S.A.bills, fmt(S.A.matLak), S.A.labLak ? fmt(S.A.labLak) : '-', fmt(S.A.totalLak), '', S.A.totalThb ? fmt(S.A.totalThb)+cur('THB') : '-']
+  },
+  cat: {
+    info: rows => `${rows.length} ໝວດໝູ່`,
+    cols: [
+      { k:'no', l:'ລ/ດ', r:1, f:r => r.no },
+      { k:'name', l:'ໝວດໝູ່ວັດສະດຸ', f:r => esc(r.name) + (r.name === CONFIG.LABOR_CATEGORY ? ' <span class="swatch" style="display:inline-block;background:var(--lab)"></span>' : '') },
+      { k:'n', l:'ຈຳນວນລາຍການ', r:1, f:r => r.n },
+      { k:'lak', l:'ມູນຄ່າລວມ (LAK)', r:1, f:r => r.lak ? fmt(r.lak) : '-' },
+      { k:'thb', l:'ມູນຄ່າລວມ (THB)', r:1, f:r => r.thb ? fmt(r.thb) + cur('THB') : '-' },
+      { k:'pct', l:'ສັດສ່ວນ LAK', r:1, f:r => `<span class="bar-mini" style="width:${Math.max(2, r.pct*0.6)}px"></span> ${r.pct.toFixed(1)}%` },
+      { k:'note', l:'ໝາຍເຫດ / ລາຍການຫຼັກ', wrap:1, f:r => `<span class="muted">${esc(r.note)}</span>` }
+    ],
+    foot: rows => ['', 'ລວມທັງໝົດ', rows.reduce((s,r)=>s+r.n,0), fmt(S.A.totalLak), S.A.totalThb ? fmt(S.A.totalThb)+cur('THB') : '-', S.A.totalLak ? '100.0%' : '-', '']
+  },
+  items: {
+    info: rows => `${rows.length} ລາຍການ · ${new Set(rows.map(r=>r.billId)).size} ໃບບິນ`,
+    cols: [
+      { k:'billId', l:'ລະຫັດບິນ', f:r => `<b>${esc(r.billId)}</b>` },
+      { k:'date', l:'ວັນທີ', f:r => fmtDate(r.date) },
+      { k:'billNo', l:'ເລກທີບິນ', f:r => esc(r.billNo) },
+      { k:'vendor', l:'ຮ້ານຄ້າ / ຜູ້ຂາຍ', f:r => esc(r.vendor) },
+      { k:'buyer', l:'ຜູ້ຊື້ / ໜ້າງານ', f:r => esc(r.buyer) },
+      { k:'name', l:'ຊື່ສິນຄ້າ', wrap:1, f:r => `${esc(r.name)}${r.detail ? `<br><span class="muted">${esc(r.detail)}</span>` : ''}` },
+      { k:'cat', l:'ໝວດໝູ່', f:r => esc(r.cat) },
+      { k:'qty', l:'ຈຳນວນ', r:1, f:r => fmtQty(r.qty) },
+      { k:'unit', l:'ຫົວໜ່ວຍ', f:r => esc(r.unit) },
+      { k:'price', l:'ລາຄາຕໍ່ໜ່ວຍ', r:1, f:r => fmt(r.price) },
+      { k:'amount', l:'ຈຳນວນເງິນລວມ', r:1, f:r => `<b>${fmt(r.amount)}</b>${cur(r.cur)}` },
+      { k:'note', l:'ໝາຍເຫດ', wrap:1, f:r => `<span class="muted">${esc(r.note)}</span>` }
+    ],
+    foot: () => null
+  }
+};
+function sortRows(rows, s){
+  return rows.slice().sort((a,b) => {
+    const x = a[s.k], y = b[s.k];
+    if (typeof x === 'number' && typeof y === 'number') return (x - y) * s.d;
+    return String(x ?? '').localeCompare(String(y ?? ''), 'lo', {numeric:true}) * s.d;
+  });
+}
+function renderTable(){
+  const T = TABLES[S.tab], s = S.sort[S.tab];
+  let rows = sortRows(S.view[S.tab], s);
+  if (S.tab === 'items') rows = rows; // ສະແດງທຸກລາຍການ
+  $('tblInfo').textContent = T.info(rows);
+  const head = '<thead><tr>' + T.cols.map(c =>
+    `<th data-k="${c.k}" class="${c.r ? 'r ' : ''}${s.k === c.k ? 'sorted' : ''}">${c.l}<span class="arr">${s.k === c.k ? (s.d > 0 ? '▲' : '▼') : '↕'}</span></th>`).join('') + '</tr></thead>';
+  const body = rows.length
+    ? '<tbody>' + rows.map(r => '<tr>' + T.cols.map(c => `<td class="${c.r ? 'r num' : ''}${c.wrap ? ' wrap-cell' : ''}">${c.f(r)}</td>`).join('') + '</tr>').join('') + '</tbody>'
+    : `<tbody><tr><td colspan="${T.cols.length}" class="empty">ບໍ່ພົບຂໍ້ມູນຕາມຕົວກອງ</td></tr></tbody>`;
+  const f = rows.length ? T.foot(rows) : null;
+  const foot = f ? '<tfoot><tr>' + f.map((v,i) => `<td class="${T.cols[i].r ? 'r num' : ''}">${v}</td>`).join('') + '</tr></tfoot>' : '';
+  $('tbl').innerHTML = head + body + foot;
+  $('tbl').querySelectorAll('th').forEach(th => th.addEventListener('click', () => {
+    const k = th.dataset.k, cs = S.sort[S.tab];
+    S.sort[S.tab] = cs.k === k ? { k, d: -cs.d } : { k, d: 1 };
+    renderTable();
+  }));
+}
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
+  S.tab = b.dataset.tab;
+  document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x === b ? 'true' : 'false'));
+  renderTable();
+}));
+
+/* ---------- Export ---------- */
+$('btnCsv').addEventListener('click', () => {
+  const plain = {
+    daily: { h:['ວັນທີ','ຈຳນວນລາຍການ','ໃບບິນ','ຄ່າວັດສະດຸ (LAK)','ຄ່າແຮງງານ (LAK)','ລວມປະຈຳວັນ (LAK)','ຍອດສະສົມ (LAK)','ລວມ (THB)'],
+             r: x => [fmtDate(x.date), x.n, x.billCount, x.mat, x.lab, x.lak, x.cum, x.thb] },
+    cat:   { h:['ລ/ດ','ໝວດໝູ່','ຈຳນວນລາຍການ','ມູນຄ່າ (LAK)','ມູນຄ່າ (THB)','ສັດສ່ວນ LAK (%)','ໝາຍເຫດ'],
+             r: x => [x.no, x.name, x.n, x.lak, x.thb, x.pct.toFixed(1), x.note] },
+    items: { h:['ລະຫັດບິນ','ວັນທີ','ເລກທີບິນ','ຮ້ານຄ້າ','ຜູ້ຊື້ / ໜ້າງານ','ລະຫັດສິນຄ້າ','ຊື່ສິນຄ້າ','ລາຍລະອຽດ','ໝວດໝູ່','ຈຳນວນ','ຫົວໜ່ວຍ','ລາຄາຕໍ່ໜ່ວຍ','ຈຳນວນເງິນລວມ','ສະກຸນເງິນ','ໝາຍເຫດ'],
+             r: x => [x.billId, fmtDate(x.date), x.billNo, x.vendor, x.buyer, x.pcode, x.name, x.detail, x.cat, x.qty, x.unit, x.price, x.amount, x.cur, x.note] }
+  }[S.tab];
+  const rows = sortRows(S.view[S.tab], S.sort[S.tab]);
+  const q = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; };
+  const csv = '﻿' + [plain.h, ...rows.map(plain.r)].map(r => r.map(q).join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
+  a.download = `sithkhounsap-${S.tab}-${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+});
+$('btnPrint').addEventListener('click', () => window.print());
+$('btnRefresh').addEventListener('click', async () => {
+  if (CUR) return loadData();
+  spin(true); await loadRegistry(); spin(false);
+  if (!$('viewAdmin').hidden) { renderAdmin(); return; }
+  loadHome(true);
+});
+
+/* re-draw charts when theme changes */
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => S.A && drawCharts(S.A)); } catch(e){}
+
+/* =====================================================================
+   BOOT
+   ===================================================================== */
+let booted = false;
+async function boot(){ if (booted) return; booted = true; $('btnAdmin').hidden = !isAdmin(); spin(true); await loadRegistry(); spin(false); route(); }
+if (isAuthed()){ $('gate').hidden = true; boot(); } else showGate();
+</script>
+</body>
+</html>
